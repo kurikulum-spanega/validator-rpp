@@ -1,0 +1,3233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validasi RPP — SMKN 3 Blitar</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Font Modern Cerah -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Library QR Code untuk Lembar Pengesahan -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* Latar belakang cerah gradien langit & mint lembut */
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(56, 189, 248, 0.16), transparent 36%),
+        radial-gradient(circle at 92% 4%, rgba(45, 212, 191, 0.15), transparent 34%),
+        radial-gradient(circle at 50% 100%, rgba(251, 191, 36, 0.10), transparent 38%),
+        linear-gradient(180deg, #f0f9ff 0%, #ffffff 38%, #f0fdfa 100%);
+      background-attachment: fixed;
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    /* Animasi halus untuk tab & toast */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out both;
+    }
+
+    /* Tampilan lembar pengesahan resmi di modal */
+    .certificate-paper {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      background: #ffffff;
+      color: #000000;
+      width: 100%;
+      max-width: 794px;
+      margin: 0 auto;
+      padding: 28px 42px 34px;
+      box-shadow: 0 18px 45px rgba(2, 132, 199, 0.14), 0 0 0 1px rgba(148, 163, 184, 0.25);
+      border-radius: 6px;
+    }
+    /* Pastikan seluruh warna font pada lembar pengesahan resmi tetap hitam */
+    .certificate-paper.cert-official,
+    .certificate-paper.cert-official *,
+    .certificate-paper.cert-official a {
+      color: #000000 !important;
+      text-decoration-color: #000000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    /* Jika gambar kop diaktifkan manual, jaga tampilan cetak tetap hitam-putih tegas */
+    .kop-img-mono {
+      filter: grayscale(100%) contrast(1.22);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    @media (max-width: 640px) {
+      .certificate-paper {
+        padding: 18px 16px 24px;
+      }
+    }
+
+    .kop-divider {
+      border-top: 3px solid #000000;
+      border-bottom: 1px solid #000000;
+      height: 6px;
+      margin: 8px 0 16px;
+    }
+
+    /* Pastikan gambar QR tetap tajam tanpa blur saat tampil maupun dicetak */
+    .qr-code-img {
+      max-width: none !important;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Scrollbar bersih */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f0f9ff; }
+    ::-webkit-scrollbar-thumb { background: #bae6fd; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7dd3fc; }
+
+    /* Pengaturan cetak khusus Lembar Pengesahan A4 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body > *:not(#print-portal) {
+        display: none !important;
+      }
+      #print-portal {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+      }
+      #print-portal .certificate-paper {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      #print-portal .certificate-paper,
+      #print-portal .certificate-paper *,
+      #print-portal .certificate-paper a {
+        color: #000000 !important;
+        text-decoration-color: #000000 !important;
+      }
+      #print-portal .qr-code-img {
+        max-width: none !important;
+        image-rendering: pixelated !important;
+        image-rendering: crisp-edges !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Payload JSON kosong agar file murni statis siap dihosting di GitHub Pages (parameter ?v= dibaca otomatis dari URL browser) -->
+  <script id="gas-init-data" type="application/json">{}</script>
+
+  <!-- Portal cetak khusus saat window.print() -->
+  <div id="print-portal" class="hidden"></div>
+
+  <!-- Wadah Toast Notifikasi -->
+  <div id="toast-container" class="no-print fixed top-4 right-4 z-[90] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"></div>
+
+  <!-- Banner Mode Pratinjau (Hanya muncul bila belum terhubung ke GAS maupun URL API) -->
+  <div id="demo-banner" class="no-print hidden bg-gradient-to-r from-amber-50 via-sky-50 to-teal-50 border-b border-sky-200 text-sky-900 text-xs sm:text-sm py-2 px-4 text-center font-medium">
+    <span class="inline-flex items-center gap-1.5 flex-wrap justify-center">
+      <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span><strong>Mode Pratinjau Lokal</strong> — Untuk menghubungkan GitHub Pages ke Google Spreadsheet &amp; Drive, isi <code class="bg-white/80 px-1.5 py-0.5 rounded border border-sky-200 text-sky-800">GAS_API_URL</code> di bagian atas <code class="bg-white/80 px-1.5 py-0.5 rounded border border-sky-200 text-sky-800">&lt;script&gt;</code> pada <code class="bg-white/80 px-1.5 py-0.5 rounded border border-sky-200 text-sky-800">index.html</code>. Akun demo: <code class="bg-white/80 px-1.5 py-0.5 rounded border border-sky-200 text-sky-800">admin</code> / <code class="bg-white/80 px-1.5 py-0.5 rounded border border-sky-200 text-sky-800">AdminSMKN3#2026</code></span>
+    </span>
+  </div>
+
+  <!-- NAVBAR ATAS CERAH -->
+  <header class="no-print sticky top-0 z-40 bg-white/90 backdrop-blur-lg border-b border-sky-100 shadow-sm shadow-sky-100/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Identitas Aplikasi -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-teal-400 text-white flex items-center justify-center shadow-md shadow-sky-200 shrink-0">
+          <!-- Ikon Dokumen Ceklist -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="min-w-0 leading-tight">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight truncate">Validasi RPP</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200">
+              SMKN 3 BLITAR
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate">Layanan Pengesahan Dokumen Digital</p>
+        </div>
+      </div>
+
+      <!-- Tombol Kanan Navbar -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-verify" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition active:scale-[0.98]"
+          title="Verifikasi keaslian dokumen dari QR Code atau ID Dokumen">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <span class="hidden sm:inline">Verifikasi QR</span>
+        </button>
+
+        <!-- Area Login / Status Admin -->
+        <div id="nav-auth-guest">
+          <button id="btn-open-login" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md shadow-sky-200 transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            <span>Login Admin</span>
+          </button>
+        </div>
+
+        <div id="nav-auth-admin" class="hidden flex items-center gap-2">
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <div class="leading-tight">
+              <div id="nav-admin-name" class="text-xs font-bold text-slate-800 max-w-[140px] truncate">Admin</div>
+              <div id="nav-admin-role" class="text-[10px] font-semibold uppercase tracking-wider text-sky-700">superadmin</div>
+            </div>
+          </div>
+          <button id="btn-logout-admin" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
+
+    <!-- HERO BANNER CERAH -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-500 via-blue-500 to-teal-500 p-6 sm:p-8 text-white shadow-xl shadow-sky-200/70 mb-6">
+      <!-- Ornamen bulat halus bercahaya -->
+      <div class="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/15 blur-2xl"></div>
+      <div class="pointer-events-none absolute -bottom-16 left-1/3 w-56 h-56 rounded-full bg-amber-300/20 blur-3xl"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-xs font-semibold mb-3">
+            <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+            <span id="hero-school-meta">SMKN 3 Blitar • Tahun Ajaran 2026/2027</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+            Portal Validasi &amp; Pengesahan RPP Digital
+          </h1>
+          <p class="mt-2.5 text-sky-50 text-sm sm:text-base leading-relaxed">
+            Unggah dokumen RPP secara langsung tanpa login, pantau status pemeriksaan secara real-time, unggah revisi bila diperlukan, dan cetak lembar pengesahan resmi lengkap dengan QR verifikasi.
+          </p>
+        </div>
+
+        <!-- Ringkasan Cepat di Kanan Hero -->
+        <div class="grid grid-cols-2 gap-3 sm:min-w-[280px] shrink-0">
+          <button type="button" data-quick-status="Semua"
+            class="text-left rounded-2xl bg-white/18 hover:bg-white/26 backdrop-blur-md border border-white/30 p-3.5 transition">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-100">Total RPP</div>
+            <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold mt-0.5">0</div>
+          </button>
+          <button type="button" data-quick-status="Menunggu"
+            class="text-left rounded-2xl bg-amber-400/25 hover:bg-amber-400/35 backdrop-blur-md border border-amber-200/50 p-3.5 transition">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-50">Menunggu</div>
+            <div id="stat-menunggu" class="text-2xl sm:text-3xl font-extrabold mt-0.5">0</div>
+          </button>
+          <button type="button" data-quick-status="Valid"
+            class="text-left rounded-2xl bg-emerald-400/25 hover:bg-emerald-400/35 backdrop-blur-md border border-emerald-200/50 p-3.5 transition">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-50">Sudah Valid</div>
+            <div id="stat-valid" class="text-2xl sm:text-3xl font-extrabold mt-0.5">0</div>
+          </button>
+          <button type="button" data-quick-status="Perlu Revisi"
+            class="text-left rounded-2xl bg-rose-400/25 hover:bg-rose-400/35 backdrop-blur-md border border-rose-200/50 p-3.5 transition">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-50">Perlu Revisi</div>
+            <div id="stat-revisi" class="text-2xl sm:text-3xl font-extrabold mt-0.5">0</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU UTAMA (INPUT FILE / DATA FILE / PANEL ADMIN) -->
+    <nav class="flex flex-wrap items-center gap-2 p-2 rounded-2xl bg-white/95 border border-sky-100 shadow-sm shadow-sky-100/70 mb-6" aria-label="Menu Utama">
+      <button type="button" data-tab="input"
+        class="main-tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>Input File</span>
+      </button>
+
+      <button type="button" data-tab="data"
+        class="main-tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Data File</span>
+        <span id="badge-data-count" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">0</span>
+      </button>
+
+      <button id="tab-btn-admin" type="button" data-tab="admin"
+        class="main-tab-btn hidden flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Panel Admin</span>
+      </button>
+    </nav>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: INPUT FILE (GURU LANGSUNG)                                -->
+    <!-- ================================================================ -->
+    <section id="tab-input" class="animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Form Unggah RPP -->
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-sky-100 shadow-lg shadow-sky-100/60 overflow-hidden">
+          <div class="px-6 py-5 bg-gradient-to-r from-sky-50 via-cyan-50/60 to-teal-50 border-b border-sky-100 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Formulir Input File RPP</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Lengkapi data pengampu dan unggah berkas RPP untuk diajukan ke validator.</p>
+            </div>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Akses Langsung
+            </span>
+          </div>
+
+          <form id="form-upload-rpp" class="p-6 space-y-5" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Nama Guru -->
+              <div class="sm:col-span-2">
+                <label for="inp-nama" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Nama Lengkap Guru <span class="text-rose-500">*</span>
+                </label>
+                <input id="inp-nama" type="text" required maxlength="120"
+                  placeholder="Contoh: Budi Santoso, S.Pd."
+                  class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm text-slate-800 transition" />
+              </div>
+
+              <!-- NIP -->
+              <div>
+                <label for="inp-nip" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  NIP <span class="text-rose-500">*</span>
+                </label>
+                <input id="inp-nip" type="text" required maxlength="40"
+                  placeholder="Contoh: 19850412 201001 1 014"
+                  class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm text-slate-800 transition" />
+                <p class="text-[11px] text-slate-500 mt-1">Ketik tanda <strong class="text-slate-700">-</strong> jika belum memiliki NIP.</p>
+              </div>
+
+              <!-- Kelas (Dropdown: X/Fase E, XI/Fase F, XII/Fase F) -->
+              <div>
+                <label for="inp-kelas" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Kelas / Fase <span class="text-rose-500">*</span>
+                </label>
+                <select id="inp-kelas" required
+                  class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm text-slate-800 transition">
+                  <option value="">-- Pilih Kelas / Fase --</option>
+                  <option value="X/Fase E">X/Fase E</option>
+                  <option value="XI/Fase F">XI/Fase F</option>
+                  <option value="XII/Fase F">XII/Fase F</option>
+                </select>
+              </div>
+
+              <!-- Mata Pelajaran (Input Manual) -->
+              <div class="sm:col-span-2">
+                <label for="inp-mapel" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Mata Pelajaran <span class="text-rose-500">*</span>
+                </label>
+                <input id="inp-mapel" type="text" required maxlength="120"
+                  placeholder="Contoh: Dasar-Dasar Teknik Jaringan Komputer / Matematika"
+                  class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm text-slate-800 transition" />
+              </div>
+
+              <!-- Semester (Dropdown: Ganjil, Genap) -->
+              <div>
+                <label for="inp-semester" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Semester <span class="text-rose-500">*</span>
+                </label>
+                <select id="inp-semester" required
+                  class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm text-slate-800 transition">
+                  <option value="">-- Pilih Semester --</option>
+                  <option value="Ganjil">Ganjil</option>
+                  <option value="Genap">Genap</option>
+                </select>
+              </div>
+
+              <!-- Tahun Ajaran (Input Manual) -->
+              <div>
+                <label for="inp-tahun-ajaran" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Tahun Ajaran <span class="text-rose-500">*</span>
+                </label>
+                <input id="inp-tahun-ajaran" type="text" required maxlength="30"
+                  placeholder="Contoh: 2026/2027"
+                  class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm text-slate-800 transition" />
+                <p class="text-[11px] text-slate-500 mt-1">Input manual, contoh: 2026/2027</p>
+              </div>
+            </div>
+
+            <!-- Zona Upload File RPP -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Upload File RPP <span class="text-rose-500">*</span>
+              </label>
+
+              <div id="rpp-dropzone"
+                class="relative rounded-2xl border-2 border-dashed border-sky-300 bg-gradient-to-br from-sky-50/70 to-teal-50/40 hover:from-sky-50 hover:to-teal-50 transition p-6 text-center cursor-pointer group">
+                <input id="inp-file" type="file" accept=".pdf,.doc,.docx" class="sr-only" />
+                <div class="mx-auto w-14 h-14 rounded-2xl bg-white shadow-md shadow-sky-100 border border-sky-100 flex items-center justify-center text-sky-500 group-hover:scale-105 transition mb-3">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <p class="text-sm font-bold text-slate-800">
+                  Klik untuk memilih file <span class="text-sky-600">atau tarik &amp; lepas ke sini</span>
+                </p>
+                <p id="upload-hint-text" class="text-xs text-slate-500 mt-1">
+                  Format: PDF, DOC, DOCX • Maksimal 15 MB
+                </p>
+              </div>
+
+              <!-- Preview File Terpilih -->
+              <div id="selected-file-box" class="hidden mt-3 flex items-center justify-between gap-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-extrabold text-xs shrink-0" id="selected-file-ext">PDF</div>
+                  <div class="min-w-0">
+                    <div id="selected-file-name" class="text-sm font-bold text-slate-800 truncate">file.pdf</div>
+                    <div id="selected-file-size" class="text-xs text-emerald-700 font-medium">0 KB</div>
+                  </div>
+                </div>
+                <button id="btn-clear-file" type="button"
+                  class="p-2 rounded-lg text-rose-600 hover:bg-rose-100 transition shrink-0"
+                  title="Hapus file terpilih">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tombol Submit -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <button id="btn-reset-form" type="button"
+                class="px-5 py-3 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                Bersihkan Formulir
+              </button>
+              <button id="btn-submit-rpp" type="submit"
+                class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 via-blue-500 to-teal-500 hover:from-sky-600 hover:via-blue-600 hover:to-teal-600 shadow-lg shadow-sky-200 transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+                <span id="btn-submit-rpp-label">Kirim &amp; Ajukan Validasi</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Panel Sukses Upload (Muncul Setelah Berhasil) -->
+          <div id="upload-success-card" class="hidden m-6 mt-0 p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 animate-fade-up">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-sm font-extrabold text-emerald-900">Dokumen RPP Berhasil Diunggah!</h3>
+                  <p class="text-xs text-emerald-800 mt-0.5">Simpan ID Dokumen berikut untuk memantau status atau verifikasi:</p>
+                  <div class="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-emerald-200">
+                    <span id="success-doc-id" class="font-mono font-bold text-sm text-emerald-700">RPP-20261217-001</span>
+                    <button id="btn-copy-success-id" type="button" class="text-xs font-bold text-sky-600 hover:text-sky-800 underline">Salin</button>
+                  </div>
+                </div>
+              </div>
+              <button id="btn-go-data-after-upload" type="button"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
+                Lihat Status di Data File →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Informasi Alur (Samping Kanan) -->
+        <aside class="lg:col-span-4 space-y-5">
+          <div class="bg-white rounded-3xl border border-sky-100 shadow-lg shadow-sky-100/50 p-6">
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+              Alur Validasi RPP
+            </h3>
+
+            <ol class="mt-4 space-y-3.5 text-sm">
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-sky-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <div>
+                  <div class="font-bold text-slate-800">Unggah Berkas</div>
+                  <p class="text-xs text-slate-500 leading-relaxed">Guru mengisi data mata pelajaran, kelas, semester, tahun ajaran, dan mengunggah file RPP langsung ke Google Drive.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-amber-400 text-amber-950 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <div>
+                  <div class="font-bold text-slate-800">Pemeriksaan Validator</div>
+                  <p class="text-xs text-slate-500 leading-relaxed">Status awal <span class="font-semibold text-amber-700">Menunggu</span>. Tim kurikulum memeriksa kesesuaian dokumen.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <div>
+                  <div class="font-bold text-slate-800">Revisi (Bila Diperlukan)</div>
+                  <p class="text-xs text-slate-500 leading-relaxed">Jika berstatus <span class="font-semibold text-rose-600">Perlu Revisi</span>, baca catatan validator lalu unggah ulang revisi di menu <strong>Data File</strong>.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <div>
+                  <div class="font-bold text-slate-800">Cetak Pengesahan Resmi</div>
+                  <p class="text-xs text-slate-500 leading-relaxed">Jika berstatus <span class="font-semibold text-emerald-700">Valid</span>, klik <strong>Cetak Pengesahan</strong> dengan Kop Surat SMKN 3 Blitar &amp; QR Code.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border border-amber-200 p-5 shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-amber-900">Tips Penamaan Berkas</h4>
+                <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                  Gunakan format <strong>PDF</strong> agar tata letak tidak berubah saat diperiksa. Pastikan ukuran file rapi &amp; NIP diketik tepat agar mudah saat mengunggah revisi.
+                </p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: DATA FILE (STATUS DOKUMEN & AKSI VALIDATOR)                -->
+    <!-- ================================================================ -->
+    <section id="tab-data" class="hidden animate-fade-up space-y-5">
+
+      <!-- Card Filter & Pencarian -->
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-lg shadow-sky-100/50 p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Data File &amp; Status Validasi</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Pantau status pengesahan RPP, unduh berkas, unggah revisi, atau cetak lembar pengesahan.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-csv" type="button"
+              class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Export CSV</span>
+            </button>
+            <button id="btn-refresh-data" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Muat Ulang</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Baris Filter Status Pill -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-status-pill="Semua" class="status-pill-btn px-4 py-2 rounded-full text-xs font-bold transition"></button>
+          <button type="button" data-status-pill="Menunggu" class="status-pill-btn px-4 py-2 rounded-full text-xs font-bold transition"></button>
+          <button type="button" data-status-pill="Valid" class="status-pill-btn px-4 py-2 rounded-full text-xs font-bold transition"></button>
+          <button type="button" data-status-pill="Perlu Revisi" class="status-pill-btn px-4 py-2 rounded-full text-xs font-bold transition"></button>
+        </div>
+
+        <!-- Baris Search & Dropdown Filter -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-5 relative">
+            <svg class="w-4 h-4 text-sky-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="filter-search" type="text"
+              placeholder="Cari nama guru, NIP, mapel, ID dokumen..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm transition" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="filter-kelas"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm">
+              <option value="Semua">Semua Kelas</option>
+              <option value="X/Fase E">X/Fase E</option>
+              <option value="XI/Fase F">XI/Fase F</option>
+              <option value="XII/Fase F">XII/Fase F</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="filter-semester"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm">
+              <option value="Semua">Semua Semester</option>
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="filter-ta"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm">
+              <option value="Semua">Semua Tahun Ajaran</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-1">
+            <button id="btn-reset-filter" type="button"
+              class="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="data-loading" class="hidden bg-white rounded-3xl border border-sky-100 p-12 text-center shadow-sm">
+        <div class="mx-auto w-10 h-10 rounded-full border-4 border-sky-100 border-t-sky-500 animate-spin"></div>
+        <p class="text-sm font-semibold text-slate-600 mt-3">Memuat daftar dokumen RPP...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div id="data-empty" class="hidden bg-white rounded-3xl border border-dashed border-sky-200 p-12 text-center">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-sky-50 text-sky-400 flex items-center justify-center mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+          </svg>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-800">Belum Ada Dokumen Ditemukan</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Coba ubah kata kunci pencarian/filter atau ajukan dokumen baru melalui menu <strong>Input File</strong>.</p>
+      </div>
+
+      <!-- Tabel Desktop -->
+      <div id="data-table-wrap" class="hidden lg:block bg-white rounded-3xl border border-sky-100 shadow-lg shadow-sky-100/50 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-gradient-to-r from-sky-50 to-teal-50 border-b border-sky-100 text-[11px] font-extrabold uppercase tracking-wider text-sky-900">
+                <th class="px-4 py-3.5">Dokumen &amp; Waktu</th>
+                <th class="px-4 py-3.5">Guru Pengampu</th>
+                <th class="px-4 py-3.5">Kelas / Mapel / Periode</th>
+                <th class="px-4 py-3.5">Berkas RPP</th>
+                <th class="px-4 py-3.5">Status &amp; Catatan</th>
+                <th class="px-4 py-3.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="data-table-body" class="divide-y divide-sky-50 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Daftar Kartu Mobile / Tablet -->
+      <div id="data-cards-wrap" class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: PANEL ADMIN (HANYA TAMPIL SETELAH LOGIN)                   -->
+    <!-- ================================================================ -->
+    <section id="tab-admin" class="hidden animate-fade-up space-y-5">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-lg shadow-sky-100/50 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Panel Administrator &amp; Validator</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Kelola pengaturan sekolah, gambar kop surat &amp; tanda tangan, akun admin, serta log aktivitas.</p>
+          </div>
+          <span id="admin-panel-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700 border border-sky-200 self-start sm:self-center">
+            Super Admin
+          </span>
+        </div>
+
+        <!-- Sub-Tab Admin -->
+        <div class="flex flex-wrap gap-2 border-b border-sky-100 pb-3">
+          <button type="button" data-admin-subtab="settings" class="admin-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            Pengaturan &amp; Kop Surat
+          </button>
+          <button type="button" data-admin-subtab="accounts" class="admin-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            Kelola Akun Admin
+          </button>
+          <button type="button" data-admin-subtab="logs" class="admin-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            Log Aktivitas
+          </button>
+          <button type="button" data-admin-subtab="password" class="admin-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            Ganti Password Saya
+          </button>
+        </div>
+
+        <!-- Sub-Tab 1: Pengaturan & Gambar Kop Surat -->
+        <div id="admin-sub-settings" class="pt-5 space-y-6">
+          <form id="form-admin-settings" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Folder Google Drive Tujuan Upload (Link atau ID)</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="set-folder-id" type="text"
+                    class="flex-1 px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm font-mono" />
+                  <button id="btn-test-drive" type="button"
+                    class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition shrink-0">
+                    Uji Koneksi Folder
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Sekolah</label>
+                <input id="set-nama-sekolah" type="text" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kota Penandatanganan</label>
+                <input id="set-kota" type="text" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tahun Ajaran Default (Isian Awal Form)</label>
+                <input id="set-ta" type="text" placeholder="2026/2027" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Semester Default (Isian Awal Form)</label>
+                <select id="set-semester" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm">
+                  <option value="Ganjil">Ganjil</option>
+                  <option value="Genap">Genap</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Kepala Sekolah</label>
+                <input id="set-nama-kepsek" type="text" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">NIP Kepala Sekolah</label>
+                <input id="set-nip-kepsek" type="text" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kode Klasifikasi Nomor Surat</label>
+                <input id="set-prefix" type="text" placeholder="421.5" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kode Unit Sekolah Nomor Surat</label>
+                <input id="set-unit" type="text" placeholder="101.6.14.3" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Batas Maksimal File RPP (MB)</label>
+                <input id="set-max-mb" type="number" min="1" max="30" step="1" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Ekstensi File Diizinkan</label>
+                <input id="set-ext" type="text" placeholder="pdf,doc,docx" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">URL Publik Aplikasi (GitHub Pages / Web App) untuk QR Code (Opsional)</label>
+                <input id="set-webapp-url" type="url" placeholder="https://username.github.io/validasi-rpp/ (kosongkan untuk deteksi otomatis)"
+                  class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm font-mono" />
+                <p class="text-[11px] text-slate-500 mt-1">Saat dihosting di GitHub Pages, QR Code otomatis mengarah ke alamat GitHub Pages Anda. Isi kolom ini bila ingin mengunci URL tertentu.</p>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" id="btn-save-settings"
+                class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 shadow-md shadow-sky-200 transition">
+                Simpan Pengaturan
+              </button>
+            </div>
+          </form>
+
+          <!-- Upload Aset Gambar (Kop Surat & Tanda Tangan) -->
+          <div class="border-t border-sky-100 pt-6">
+            <h3 class="text-base font-extrabold text-slate-900 mb-1">Gambar Kop Surat &amp; Tanda Tangan Lembar Pengesahan</h3>
+            <p class="text-xs text-slate-500 mb-4">Secara default lembar pengesahan menggunakan kop teks resmi tanpa logo di sebelah kiri dengan font hitam. Jika Anda membutuhkan gambar kop asli (opsi centang di pratinjau cetak), unggah <strong>kop.JPG</strong> di bawah (maks. 3 MB).</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Kop Surat -->
+              <div class="rounded-2xl border border-sky-200 bg-sky-50/40 p-4 flex flex-col gap-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-800">Kop Surat (kop.JPG)</div>
+                <div id="preview-kop-box" class="h-28 rounded-xl bg-white border border-dashed border-sky-300 flex items-center justify-center p-2 overflow-hidden">
+                  <span class="text-[11px] text-slate-400 text-center">Belum diunggah<br/>(Memakai Kop Teks Standar SMKN 3 Blitar)</span>
+                </div>
+                <div class="flex items-center gap-2 mt-auto">
+                  <label class="flex-1 text-center cursor-pointer px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition">
+                    Upload kop.JPG
+                    <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" data-img-target="KOP_IMAGE_FILE_ID" />
+                  </label>
+                  <button type="button" data-img-remove="KOP_IMAGE_FILE_ID" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">Lepas</button>
+                </div>
+              </div>
+
+              <!-- TTD Kepsek -->
+              <div class="rounded-2xl border border-teal-200 bg-teal-50/40 p-4 flex flex-col gap-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-teal-800">TTD / Stempel Kepala Sekolah</div>
+                <div id="preview-ttd-kepsek-box" class="h-28 rounded-xl bg-white border border-dashed border-teal-300 flex items-center justify-center p-2 overflow-hidden">
+                  <span class="text-[11px] text-slate-400 text-center">Opsional<br/>(PNG Transparan disarankan)</span>
+                </div>
+                <div class="flex items-center gap-2 mt-auto">
+                  <label class="flex-1 text-center cursor-pointer px-3 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold transition">
+                    Upload TTD
+                    <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" data-img-target="TTD_KEPSEK_FILE_ID" />
+                  </label>
+                  <button type="button" data-img-remove="TTD_KEPSEK_FILE_ID" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">Lepas</button>
+                </div>
+              </div>
+
+              <!-- TTD Admin / Validator -->
+              <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 flex flex-col gap-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">TTD Validator / Waka</div>
+                <div id="preview-ttd-admin-box" class="h-28 rounded-xl bg-white border border-dashed border-amber-300 flex items-center justify-center p-2 overflow-hidden">
+                  <span class="text-[11px] text-slate-400 text-center">Opsional<br/>(PNG Transparan disarankan)</span>
+                </div>
+                <div class="flex items-center gap-2 mt-auto">
+                  <label class="flex-1 text-center cursor-pointer px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
+                    Upload TTD
+                    <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" data-img-target="TTD_ADMIN_FILE_ID" />
+                  </label>
+                  <button type="button" data-img-remove="TTD_ADMIN_FILE_ID" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">Lepas</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 2: Kelola Akun Admin -->
+        <div id="admin-sub-accounts" class="hidden pt-5 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <h3 class="text-base font-extrabold text-slate-900">Daftar Akun Admin &amp; Validator</h3>
+            <button id="btn-add-admin" type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-sm transition">
+              + Tambah Akun
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-sky-100">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-sky-50 text-[11px] font-extrabold uppercase tracking-wider text-sky-900 border-b border-sky-100">
+                  <th class="px-4 py-3">Username</th>
+                  <th class="px-4 py-3">Nama &amp; NIP</th>
+                  <th class="px-4 py-3">Jabatan</th>
+                  <th class="px-4 py-3">Role / Status</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-accounts-body" class="divide-y divide-sky-50 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 3: Log Aktivitas -->
+        <div id="admin-sub-logs" class="hidden pt-5 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <h3 class="text-base font-extrabold text-slate-900">Riwayat Log Aktivitas Terbaru</h3>
+            <button id="btn-refresh-logs" type="button"
+              class="px-4 py-2 rounded-xl text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition">
+              Muat Ulang Log
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-sky-100">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-sky-50 text-[11px] font-extrabold uppercase tracking-wider text-sky-900 border-b border-sky-100">
+                  <th class="px-4 py-3">Waktu</th>
+                  <th class="px-4 py-3">Aksi</th>
+                  <th class="px-4 py-3">Aktor</th>
+                  <th class="px-4 py-3">ID Dokumen</th>
+                  <th class="px-4 py-3">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="admin-logs-body" class="divide-y divide-sky-50 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 4: Ganti Password -->
+        <div id="admin-sub-password" class="hidden pt-5">
+          <form id="form-change-password" class="max-w-md space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Ganti Password Akun Saya</h3>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Lama</label>
+              <input id="pw-old" type="password" required class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Baru (min. 6 karakter)</label>
+              <input id="pw-new" type="password" required minlength="6" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Ulangi Password Baru</label>
+              <input id="pw-confirm" type="password" required minlength="6" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+            </div>
+            <button type="submit" id="btn-save-password"
+              class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md shadow-sky-200 transition">
+              Perbarui Password
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="no-print border-t border-sky-100 bg-white/75 py-5 px-4 text-center text-xs text-slate-500">
+    <p class="font-semibold text-slate-700">Validasi RPP Digital — SMKN 3 Blitar</p>
+    <p class="mt-0.5">Jl. Soedanco Supriyadi No. 24, Blitar 66133 • Tersimpan di Google Drive &amp; Google Spreadsheet</p>
+  </footer>
+
+  <!-- ================================================================== -->
+  <!-- MODAL: LOGIN ADMIN                                                 -->
+  <!-- ================================================================== -->
+  <div id="modal-login" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-sky-100 overflow-hidden animate-fade-up">
+      <div class="px-6 py-5 bg-gradient-to-r from-sky-500 to-blue-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Login Admin / Validator</h3>
+          <p class="text-xs text-sky-100 mt-0.5">Masuk untuk memvalidasi &amp; mengesahkan dokumen RPP</p>
+        </div>
+        <button type="button" data-close-modal="modal-login" class="p-1.5 rounded-xl hover:bg-white/20 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-login" class="p-6 space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Username</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="Masukkan username admin"
+            class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+          <div class="relative">
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password"
+              class="w-full px-4 pr-11 py-3 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+            <button id="btn-toggle-pw" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-600 p-1" title="Lihat/Sembunyikan Password">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+        <button type="submit" id="btn-submit-login"
+          class="w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-lg shadow-sky-200 transition">
+          Masuk ke Dashboard Validator
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL: VALIDASI DOKUMEN (ADMIN)                                    -->
+  <!-- ================================================================== -->
+  <div id="modal-validate" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-sky-100 overflow-hidden my-auto animate-fade-up">
+      <div class="px-6 py-4 bg-gradient-to-r from-sky-500 to-teal-500 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Validasi Dokumen RPP</h3>
+          <p id="val-doc-id-label" class="text-xs text-sky-100 font-mono">RPP-...</p>
+        </div>
+        <button type="button" data-close-modal="modal-validate" class="p-1.5 rounded-xl hover:bg-white/20 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-validate" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div id="val-doc-summary" class="p-4 rounded-2xl bg-sky-50 border border-sky-100 text-xs sm:text-sm space-y-1"></div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Keputusan Status Validasi</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="val-status" value="Valid" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center text-xs sm:text-sm font-bold text-slate-600 peer-checked:text-emerald-700 transition">
+                Valid / Sahkan
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="val-status" value="Perlu Revisi" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center text-xs sm:text-sm font-bold text-slate-600 peer-checked:text-rose-700 transition">
+                Perlu Revisi
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="val-status" value="Menunggu" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-600 peer-checked:text-amber-700 transition">
+                Menunggu
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="val-nomor-group">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nomor Pengesahan (Untuk Status Valid)</label>
+          <div class="flex gap-2">
+            <input id="val-nomor" type="text" placeholder="Contoh: 421.5/001/101.6.14.3/2026"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm font-mono" />
+            <button id="btn-suggest-nomor" type="button"
+              class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition shrink-0">
+              Nomor Otomatis
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Catatan Validator</label>
+          <textarea id="val-catatan" rows="3" placeholder="Tuliskan catatan pemeriksaan atau poin revisi yang diperlukan..."
+            class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Validator</label>
+            <input id="val-nama" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 text-xs sm:text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">NIP Validator</label>
+            <input id="val-nip" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 text-xs sm:text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Jabatan Validator</label>
+            <input id="val-jabatan" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 text-xs sm:text-sm" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-validate" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+          <button type="submit" id="btn-save-validation"
+            class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 shadow-md transition">
+            Simpan Keputusan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL: UPLOAD REVISI (GURU)                                        -->
+  <!-- ================================================================== -->
+  <div id="modal-revision" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-rose-100 overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 bg-gradient-to-r from-rose-500 to-orange-400 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Unggah File Revisi RPP</h3>
+          <p id="rev-doc-id-label" class="text-xs text-rose-100 font-mono"></p>
+        </div>
+        <button type="button" data-close-modal="modal-revision" class="p-1.5 rounded-xl hover:bg-white/20 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-revision" class="p-6 space-y-4">
+        <div id="rev-note-box" class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 whitespace-pre-line"></div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Verifikasi NIP Pengunggah <span class="text-rose-500">*</span></label>
+          <input id="rev-nip" type="text" required placeholder="Ketik NIP sesuai pengajuan awal"
+            class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Pilih File Revisi RPP <span class="text-rose-500">*</span></label>
+          <input id="rev-file" type="file" required accept=".pdf,.doc,.docx"
+            class="w-full text-xs sm:text-sm file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-sky-100 file:text-sky-700 file:font-bold hover:file:bg-sky-200 border border-sky-200 rounded-xl p-1.5 bg-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-revision" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+          <button type="submit" id="btn-submit-revision"
+            class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 shadow-md transition">
+            Kirim File Revisi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL: LEMBAR PENGESAHAN (CETAK A4 RESMI)                          -->
+  <!-- ================================================================== -->
+  <div id="modal-certificate" class="no-print hidden fixed inset-0 z-50 flex flex-col bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white border-b border-sky-100 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0 shadow-sm">
+      <div class="min-w-0">
+        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Pratinjau Lembar Pengesahan</h3>
+        <p class="text-[11px] text-slate-500 hidden sm:block">Format cetak A4 • Tanpa logo kiri • Teks hitam • Tanggal nama bulan Indonesia • QR ID Dokumen</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+        <label id="toggle-cert-kop-wrap" title="Centang bila ingin memakai file kop.JPG yang diunggah di Panel Admin" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] sm:text-xs font-semibold text-slate-700 cursor-pointer select-none">
+          <input id="toggle-cert-kop-img" type="checkbox" class="w-3.5 h-3.5 rounded text-sky-600" />
+          <span>Pakai Kop Gambar (dengan Logo)</span>
+        </label>
+        <button id="btn-print-certificate" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Cetak / PDF</span>
+        </button>
+        <button type="button" data-close-modal="modal-certificate"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+    <div id="certificate-preview-scroll" class="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100/90">
+      <div id="certificate-content"></div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL: VERIFIKASI KEASLIAN QR (PENCARIAN BERDASARKAN ID DOKUMEN)   -->
+  <!-- ================================================================== -->
+  <div id="modal-verify" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-teal-100 overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 bg-gradient-to-r from-teal-500 to-sky-500 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Verifikasi Keaslian Dokumen</h3>
+          <p class="text-xs text-teal-50">Cek keaslian &amp; status resmi cukup dengan ID Dokumen (tanpa kode verifikasi)</p>
+        </div>
+        <button type="button" data-close-modal="modal-verify" class="p-1.5 rounded-xl hover:bg-white/20 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <form id="form-verify" class="space-y-3">
+          <div>
+            <label for="verify-id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">ID Dokumen (Kunci Pencarian)</label>
+            <input id="verify-id" type="text" required placeholder="Contoh: RPP-20261217-001"
+              class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 focus:bg-white focus:border-sky-500 outline-none text-sm font-mono uppercase" />
+          </div>
+          <button type="submit" id="btn-run-verify"
+            class="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 shadow-md transition">
+            Periksa Keaslian Dokumen
+          </button>
+        </form>
+        <div id="verify-result" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL: TAMBAH / EDIT AKUN ADMIN                                    -->
+  <!-- ================================================================== -->
+  <div id="modal-admin-account" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-sky-100 overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 bg-gradient-to-r from-sky-500 to-blue-600 text-white flex items-center justify-between">
+        <h3 id="modal-acc-title" class="text-lg font-extrabold">Tambah Akun Admin</h3>
+        <button type="button" data-close-modal="modal-admin-account" class="p-1.5 rounded-xl hover:bg-white/20 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-admin-account" class="p-6 space-y-3.5">
+        <input id="acc-is-new" type="hidden" value="true" />
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Username</label>
+          <input id="acc-username" type="text" required placeholder="huruf/angka/titik/strip"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Lengkap &amp; Gelar</label>
+          <input id="acc-nama" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">NIP</label>
+            <input id="acc-nip" type="text" value="-" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Role</label>
+            <select id="acc-role" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 outline-none text-sm">
+              <option value="validator">Validator</option>
+              <option value="superadmin">Super Admin</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Jabatan</label>
+          <input id="acc-jabatan" type="text" placeholder="Waka Kurikulum / Tim Validasi" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 outline-none text-sm" />
+        </div>
+        <div>
+          <label id="acc-pw-label" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Password (min. 6 karakter)</label>
+          <input id="acc-password" type="password" placeholder="Password akun" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/30 outline-none text-sm" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input id="acc-aktif" type="checkbox" checked class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500" />
+          <span>Akun Aktif</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-admin-account" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+          <button type="submit" id="btn-save-account" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-sm">Simpan Akun</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL: KONFIRMASI KUSTOM (PENGGANTI CONFIRM/ALERT)                 -->
+  <!-- ================================================================== -->
+  <div id="modal-confirm" class="no-print hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-rose-100 p-6 animate-fade-up">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h4 id="confirm-title" class="text-base font-extrabold text-slate-900">Konfirmasi</h4>
+          <p id="confirm-message" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+        </div>
+      </div>
+      <div id="confirm-extra-wrap" class="hidden mt-4 pl-13">
+        <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+          <input id="confirm-extra-check" type="checkbox" class="w-4 h-4 rounded text-rose-600" />
+          <span id="confirm-extra-label">Pindahkan juga file di Google Drive ke Sampah</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+        <button id="btn-confirm-ok" type="button" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- JAVASCRIPT UTAMA                                                   -->
+  <!-- ================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      // KONFIGURASI BACKEND GOOGLE APPS SCRIPT (UNTUK GITHUB PAGES)
+      // Tempelkan URL Web App Apps Script (/exec) Anda di bawah ini.
+      // Contoh: 'https://script.google.com/macros/s/AKfycbxxxx.../exec'
+      // Kosongkan bila hanya ingin mencoba Mode Pratinjau Lokal.
+      // ================================================================
+      var GITHUB_CONFIG = {
+        GAS_API_URL: 'https://script.google.com/macros/s/AKfycby-7_ZmFBfTL_D_X13kc--sC4fPhRXrZuPw62NmbMUEaAcxK9mKJ01vrLLefmd2scxs4Q/exec'
+      };
+
+      function normalizePublicGasUrl(url) {
+        var s = String(url || '').trim();
+        if (!s) return '';
+        s = s.replace(/\/a\/macros\/[^\/]+\/(?:u\/\d+\/)?s\//i, '/macros/s/');
+        s = s.replace(/\/a\/[^\/]+\/macros\/(?:u\/\d+\/)?s\//i, '/macros/s/');
+        s = s.replace(/\/macros\/u\/\d+\/s\//i, '/macros/s/');
+        return s;
+      }
+
+      function isValidGasApiUrl(url) {
+        var s = String(url || '').trim();
+        if (!s || /GANTI_|YOUR_|CONTOH/i.test(s)) return false;
+        return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]{15,}\/exec(?:\?.*)?$/i.test(s);
+      }
+
+      var API_URL = normalizePublicGasUrl(GITHUB_CONFIG.GAS_API_URL);
+
+      // Deteksi lingkungan: Apps Script internal vs GitHub Pages (fetch API) vs Pratinjau Lokal
+      var IS_GAS = (typeof window.google !== 'undefined' && window.google.script && window.google.script.run);
+      var IS_REMOTE_API = (!IS_GAS && isValidGasApiUrl(API_URL));
+
+      // Baca data inisialisasi dari script JSON atau query URL (?v=ID_DOKUMEN) pada GitHub Pages
+      var INIT_DATA = { appName: 'Validasi RPP (SMKN 3 Blitar)', verifyId: '', verifyResult: null };
+      try {
+        var rawInit = document.getElementById('gas-init-data').textContent.trim();
+        if (rawInit && rawInit.charAt(0) === '{') {
+          INIT_DATA = Object.assign(INIT_DATA, JSON.parse(rawInit));
+        }
+      } catch (e) {
+        // Berjalan dalam mode statis tanpa template Apps Script
+      }
+      if (!INIT_DATA.verifyId) {
+        try {
+          var urlParams = new URLSearchParams(window.location.search || '');
+          var qVerifyId = String(urlParams.get('v') || urlParams.get('verify') || urlParams.get('id') || '').trim();
+          if (qVerifyId) {
+            INIT_DATA.verifyId = qVerifyId;
+            INIT_DATA.verifyResult = null;
+          }
+        } catch (urlErr) {
+          // Abaikan jika browser lama tidak mendukung URLSearchParams
+        }
+      }
+
+      // State Global Aplikasi
+      var STATE = {
+        activeTab: 'input',
+        adminSubTab: 'settings',
+        token: '',
+        user: null,
+        settings: {
+          namaSekolah: 'SMKN 3 Blitar',
+          tahunAjaran: '2026/2027',
+          semester: 'Ganjil',
+          kotaSurat: 'Blitar',
+          namaKepsek: 'Kepala SMKN 3 Blitar',
+          nipKepsek: '-',
+          maxFileMb: 15,
+          allowedExt: 'pdf,doc,docx',
+          kodeSuratPrefix: '421.5',
+          kodeSuratUnit: '101.6.14.3',
+          folderId: '1fJjoAkxC3NMvAPlx3nzTQrjP9Poo-jPl',
+          webAppUrlOverride: ''
+        },
+        kopImageDataUrl: '',
+        ttdKepsekDataUrl: '',
+        ttdAdminDataUrl: '',
+        webAppUrl: '',
+        currentCertData: null,
+        stats: { total: 0, menunggu: 0, valid: 0, revisi: 0 },
+        documents: [],
+        tahunAjaranList: ['2026/2027'],
+        filters: {
+          search: '',
+          status: 'Semua',
+          kelas: 'Semua',
+          semester: 'Semua',
+          tahunAjaran: 'Semua'
+        },
+        selectedFile: null,
+        validatingDoc: null,
+        revisingDoc: null,
+        confirmCallback: null
+      };
+
+      try {
+        STATE.token = sessionStorage.getItem('VALIDASI_RPP_TOKEN') || '';
+      } catch (e) {}
+
+      // Data contoh lokal khusus saat pratinjau di luar Google Apps Script
+      var DEMO_STORE = {
+        docs: [
+          {
+            idDokumen: 'RPP-20261215-001',
+            timestamp: '15/12/2026 09:15',
+            namaGuru: 'Drs. Ahmad Hidayat, M.Pd.',
+            nip: '19780514 200604 1 012',
+            kelas: 'XI/Fase F',
+            mataPelajaran: 'Pemrograman Web dan Perangkat Bergerak',
+            semester: 'Ganjil',
+            tahunAjaran: '2026/2027',
+            judulFile: 'Modul_Ajar_PW_XI_RPL_Ganjil.pdf',
+            urlFile: '#',
+            ukuranFile: '1.85 MB',
+            tipeFile: 'PDF',
+            status: 'Valid',
+            catatanValidator: 'Struktur capaian pembelajaran dan asesmen sudah lengkap dan sesuai kurikulum.',
+            namaValidator: 'Administrator Validasi',
+            nipValidator: '19820110 200903 2 008',
+            jabatanValidator: 'Waka Kurikulum / Admin Validasi',
+            tanggalValidasi: '16/12/2026 10:20',
+            nomorPengesahan: '421.5/001/101.6.14.3/2026',
+            kodeVerifikasi: 'A8F3D91C4B2E'
+          },
+          {
+            idDokumen: 'RPP-20261216-002',
+            timestamp: '16/12/2026 13:40',
+            namaGuru: 'Siti Rahmawati, S.Pd.',
+            nip: '19910822 201903 2 015',
+            kelas: 'X/Fase E',
+            mataPelajaran: 'Matematika',
+            semester: 'Ganjil',
+            tahunAjaran: '2026/2027',
+            judulFile: 'RPP_Eksponen_Logaritma_X.docx',
+            urlFile: '#',
+            ukuranFile: '842.0 KB',
+            tipeFile: 'DOCX',
+            status: 'Perlu Revisi',
+            catatanValidator: 'Mohon tambahkan rubrik asesmen formatif dan lampiran LKPD pada halaman akhir.',
+            namaValidator: 'Administrator Validasi',
+            nipValidator: '19820110 200903 2 008',
+            jabatanValidator: 'Waka Kurikulum / Admin Validasi',
+            tanggalValidasi: '16/12/2026 15:10',
+            nomorPengesahan: '',
+            kodeVerifikasi: ''
+          },
+          {
+            idDokumen: 'RPP-20261217-003',
+            timestamp: '17/12/2026 08:05',
+            namaGuru: 'Dian Prasetyo, S.Kom.',
+            nip: '-',
+            kelas: 'XII/Fase F',
+            mataPelajaran: 'Administrasi Sistem Jaringan',
+            semester: 'Genap',
+            tahunAjaran: '2026/2027',
+            judulFile: 'RPP_ASJ_XII_TKJ_Genap.pdf',
+            urlFile: '#',
+            ukuranFile: '2.10 MB',
+            tipeFile: 'PDF',
+            status: 'Menunggu',
+            catatanValidator: '',
+            namaValidator: '',
+            nipValidator: '',
+            jabatanValidator: '',
+            tanggalValidasi: '',
+            nomorPengesahan: '',
+            kodeVerifikasi: ''
+          }
+        ],
+        admins: [
+          {
+            username: 'admin',
+            password: 'AdminSMKN3#2026',
+            namaLengkap: 'Administrator Validasi',
+            nip: '19820110 200903 2 008',
+            jabatan: 'Waka Kurikulum / Admin Validasi',
+            role: 'superadmin',
+            aktif: true
+          }
+        ],
+        logs: [
+          { timestamp: '17/12/2026 08:05:12', aksi: 'UPLOAD_RPP', aktor: 'Dian Prasetyo, S.Kom. (-)', idDokumen: 'RPP-20261217-003', keterangan: 'Kelas: XII/Fase F | Mapel: Administrasi Sistem Jaringan' },
+          { timestamp: '16/12/2026 10:20:04', aksi: 'VALIDASI_RPP', aktor: 'admin', idDokumen: 'RPP-20261215-001', keterangan: 'Status: Valid | No: 421.5/001/101.6.14.3/2026' }
+        ]
+      };
+
+      // ================================================================
+      // PEMANGGILAN BACKEND (GOOGLE.SCRIPT.RUN / FETCH API / MOCK LOKAL)
+      // ================================================================
+
+      function callServer(fnName, args) {
+        args = args || [];
+        if (IS_GAS) {
+          return new Promise(function (resolve, reject) {
+            var runner = window.google.script.run
+              .withSuccessHandler(function (res) { resolve(res); })
+              .withFailureHandler(function (err) {
+                reject(new Error((err && err.message) ? err.message : 'Gagal menghubungi server Apps Script.'));
+              });
+            runner[fnName].apply(runner, args);
+          });
+        }
+        if (IS_REMOTE_API) {
+          return fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: {
+              // text/plain mencegah CORS preflight OPTIONS yang tidak didukung Google Apps Script
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify({
+              action: fnName,
+              args: args
+            })
+          }).then(function (response) {
+            return response.text().then(function (rawText) {
+              if (!response.ok) {
+                throw new Error('Server Apps Script mengembalikan HTTP ' + response.status + '. Periksa URL GAS_API_URL dan setelan Deployment "Siapa saja (Anyone)".');
+              }
+              var parsed;
+              try {
+                parsed = JSON.parse(rawText);
+              } catch (jsonErr) {
+                throw new Error('Respon server bukan JSON valid. Pastikan Deployment disetel "Jalankan sebagai: Saya (Me)", "Yang memiliki akses: Siapa saja (Anyone)", dan sudah memakai Versi baru.');
+              }
+              return parsed;
+            });
+          }).catch(function (err) {
+            if (err && err.name === 'TypeError') {
+              throw new Error('Gagal terhubung ke server Apps Script. Periksa koneksi internet, URL GAS_API_URL, dan izin Deployment "Siapa saja (Anyone)".');
+            }
+            throw err;
+          });
+        }
+        return handleMockServer(fnName, args);
+      }
+
+      function computeDemoStats() {
+        var s = { total: DEMO_STORE.docs.length, menunggu: 0, valid: 0, revisi: 0 };
+        DEMO_STORE.docs.forEach(function (d) {
+          if (d.status === 'Valid') s.valid++;
+          else if (d.status === 'Perlu Revisi') s.revisi++;
+          else s.menunggu++;
+        });
+        return s;
+      }
+
+      function handleMockServer(fnName, args) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            if (fnName === 'getPublicBootstrap') {
+              resolve({
+                ok: true,
+                settings: STATE.settings,
+                options: {
+                  kelas: ['X/Fase E', 'XI/Fase F', 'XII/Fase F'],
+                  semester: ['Ganjil', 'Genap'],
+                  tahunAjaran: ['2026/2027']
+                },
+                kopImageDataUrl: STATE.kopImageDataUrl,
+                ttdKepsekDataUrl: STATE.ttdKepsekDataUrl,
+                ttdAdminDataUrl: STATE.ttdAdminDataUrl,
+                stats: computeDemoStats(),
+                webAppUrl: ''
+              });
+            } else if (fnName === 'getDocuments') {
+              var p = args[0] || {};
+              var srch = String(p.search || '').toLowerCase();
+              var filtered = DEMO_STORE.docs.filter(function (d) {
+                if (p.status && p.status !== 'Semua' && d.status !== p.status) return false;
+                if (p.kelas && p.kelas !== 'Semua' && d.kelas !== p.kelas) return false;
+                if (p.semester && p.semester !== 'Semua' && d.semester !== p.semester) return false;
+                if (p.tahunAjaran && p.tahunAjaran !== 'Semua' && d.tahunAjaran.toLowerCase() !== String(p.tahunAjaran).toLowerCase()) return false;
+                if (srch) {
+                  var hay = [d.idDokumen, d.namaGuru, d.nip, d.kelas, d.mataPelajaran, d.semester, d.tahunAjaran, d.judulFile, d.nomorPengesahan].join(' ').toLowerCase();
+                  if (hay.indexOf(srch) === -1) return false;
+                }
+                return true;
+              }).slice().reverse();
+              var taMap = {};
+              DEMO_STORE.docs.forEach(function (d) { if (d.tahunAjaran) taMap[d.tahunAjaran] = true; });
+              resolve({ ok: true, documents: filtered, stats: computeDemoStats(), tahunAjaranList: Object.keys(taMap).sort().reverse() });
+            } else if (fnName === 'uploadRppFile') {
+              var pl = args[0];
+              var seq = ('000' + (DEMO_STORE.docs.length + 1)).slice(-3);
+              var id = 'RPP-20261217-' + seq;
+              var ext = getFileExt(pl.fileName).toUpperCase();
+              var doc = {
+                idDokumen: id,
+                timestamp: '17/12/2026 09:55',
+                namaGuru: pl.namaGuru,
+                nip: pl.nip,
+                kelas: pl.kelas,
+                mataPelajaran: pl.mataPelajaran,
+                semester: pl.semester,
+                tahunAjaran: pl.tahunAjaran,
+                judulFile: pl.fileName,
+                urlFile: '#',
+                ukuranFile: pl._sizeText || '500 KB',
+                tipeFile: ext || 'PDF',
+                status: 'Menunggu',
+                catatanValidator: '',
+                namaValidator: '',
+                nipValidator: '',
+                jabatanValidator: '',
+                tanggalValidasi: '',
+                nomorPengesahan: '',
+                kodeVerifikasi: ''
+              };
+              DEMO_STORE.docs.push(doc);
+              DEMO_STORE.logs.unshift({ timestamp: '17/12/2026 09:55:00', aksi: 'UPLOAD_RPP', aktor: doc.namaGuru, idDokumen: id, keterangan: doc.kelas + ' | ' + doc.mataPelajaran + ' | ' + doc.semester + ' ' + doc.tahunAjaran });
+              resolve({ ok: true, message: 'Dokumen RPP berhasil diunggah (Mode Demo) dengan ID ' + id + '.', document: doc });
+            } else if (fnName === 'uploadRevisionFile') {
+              var rpl = args[0];
+              var target = DEMO_STORE.docs.find(function (x) { return x.idDokumen === rpl.idDokumen; });
+              if (!target) return resolve({ ok: false, message: 'Dokumen tidak ditemukan.' });
+              if (target.nip.replace(/\s+/g, '').toLowerCase() !== String(rpl.nip || '').replace(/\s+/g, '').toLowerCase()) {
+                return resolve({ ok: false, message: 'NIP tidak cocok dengan pengunggah awal.' });
+              }
+              target.judulFile = rpl.fileName;
+              target.tipeFile = getFileExt(rpl.fileName).toUpperCase();
+              target.status = 'Menunggu';
+              target.timestamp = '17/12/2026 10:00';
+              target.catatanValidator = (target.catatanValidator ? target.catatanValidator + '\n' : '') + '[Revisi diunggah: ' + rpl.fileName + ']';
+              resolve({ ok: true, message: 'File revisi berhasil diunggah (Mode Demo). Status kembali menjadi Menunggu.' });
+            } else if (fnName === 'loginAdmin') {
+              var u = String(args[0] || '').trim().toLowerCase();
+              var pw = String(args[1] || '');
+              var adm = DEMO_STORE.admins.find(function (a) { return a.username.toLowerCase() === u && a.password === pw && a.aktif; });
+              if (!adm) return resolve({ ok: false, message: 'Username atau password salah. (Demo: admin / AdminSMKN3#2026)' });
+              resolve({
+                ok: true,
+                token: 'DEMO_TOKEN_' + Date.now(),
+                user: { username: adm.username, nama: adm.namaLengkap, nip: adm.nip, jabatan: adm.jabatan, role: adm.role },
+                message: 'Selamat datang, ' + adm.namaLengkap + '.'
+              });
+            } else if (fnName === 'checkAdminSession') {
+              if (STATE.token && STATE.token.indexOf('DEMO_TOKEN_') === 0) {
+                var a0 = DEMO_STORE.admins[0];
+                resolve({ ok: true, user: { username: a0.username, nama: a0.namaLengkap, nip: a0.nip, jabatan: a0.jabatan, role: a0.role } });
+              } else {
+                resolve({ ok: false });
+              }
+            } else if (fnName === 'logoutAdmin') {
+              resolve({ ok: true });
+            } else if (fnName === 'getSuggestedNomor') {
+              var nextN = ('000' + (DEMO_STORE.docs.filter(function (d) { return d.nomorPengesahan; }).length + 1)).slice(-3);
+              resolve({ ok: true, nomor: (STATE.settings.kodeSuratPrefix || '421.5') + '/' + nextN + '/' + (STATE.settings.kodeSuratUnit || '101.6.14.3') + '/2026' });
+            } else if (fnName === 'validateDocument') {
+              var vpl = args[1];
+              var d2 = DEMO_STORE.docs.find(function (x) { return x.idDokumen === vpl.idDokumen; });
+              if (!d2) return resolve({ ok: false, message: 'Dokumen tidak ditemukan.' });
+              d2.status = vpl.status;
+              d2.catatanValidator = vpl.catatanValidator || '';
+              if (vpl.status === 'Valid') {
+                d2.namaValidator = vpl.namaValidator || STATE.user.nama;
+                d2.nipValidator = vpl.nipValidator || STATE.user.nip;
+                d2.jabatanValidator = vpl.jabatanValidator || STATE.user.jabatan;
+                d2.tanggalValidasi = '17/12/2026 10:15';
+                d2.nomorPengesahan = vpl.nomorPengesahan || '421.5/002/101.6.14.3/2026';
+                d2.kodeVerifikasi = d2.kodeVerifikasi || '9F4C2A7B8E11';
+              } else if (vpl.status === 'Perlu Revisi') {
+                d2.namaValidator = vpl.namaValidator || STATE.user.nama;
+                d2.nipValidator = vpl.nipValidator || STATE.user.nip;
+                d2.jabatanValidator = vpl.jabatanValidator || STATE.user.jabatan;
+                d2.tanggalValidasi = '17/12/2026 10:15';
+                d2.nomorPengesahan = '';
+                d2.kodeVerifikasi = '';
+              } else {
+                d2.namaValidator = ''; d2.nipValidator = ''; d2.jabatanValidator = ''; d2.tanggalValidasi = ''; d2.nomorPengesahan = ''; d2.kodeVerifikasi = '';
+              }
+              DEMO_STORE.logs.unshift({ timestamp: '17/12/2026 10:15:00', aksi: 'VALIDASI_RPP', aktor: STATE.user.username, idDokumen: d2.idDokumen, keterangan: 'Status: ' + d2.status });
+              resolve({ ok: true, message: 'Status dokumen berhasil diperbarui (Mode Demo).' });
+            } else if (fnName === 'deleteDocument') {
+              DEMO_STORE.docs = DEMO_STORE.docs.filter(function (x) { return x.idDokumen !== args[1]; });
+              resolve({ ok: true, message: 'Dokumen berhasil dihapus (Mode Demo).' });
+            } else if (fnName === 'getCertificateData') {
+              var dc = DEMO_STORE.docs.find(function (x) { return x.idDokumen === args[0]; });
+              if (!dc || dc.status !== 'Valid') return resolve({ ok: false, message: 'Dokumen belum berstatus Valid.' });
+              resolve({
+                ok: true,
+                document: dc,
+                settings: STATE.settings,
+                kopImageDataUrl: STATE.kopImageDataUrl,
+                ttdKepsekDataUrl: STATE.ttdKepsekDataUrl,
+                ttdAdminDataUrl: STATE.ttdAdminDataUrl,
+                webAppUrl: STATE.settings.webAppUrlOverride || ''
+              });
+            } else if (fnName === 'verifyDocument') {
+              var targetId = String(args[0] || '').trim().toUpperCase();
+              var dv = DEMO_STORE.docs.find(function (x) { return x.idDokumen.toUpperCase() === targetId; });
+              if (!dv) return resolve({ ok: true, valid: false, status: 'TIDAK_DITEMUKAN', message: 'ID Dokumen "' + targetId + '" tidak ditemukan.' });
+              if (dv.status !== 'Valid') return resolve({ ok: true, valid: false, status: dv.status, message: 'Dokumen berstatus "' + dv.status + '" (belum disahkan).' });
+              resolve({ ok: true, valid: true, status: 'Valid', message: 'Dokumen RPP ASLI & telah divalidasi resmi oleh SMKN 3 Blitar.', document: dv });
+            } else if (fnName === 'getAdminSettings') {
+              resolve({
+                ok: true,
+                settings: {
+                  FOLDER_ID: STATE.settings.folderId,
+                  NAMA_SEKOLAH: STATE.settings.namaSekolah,
+                  TAHUN_AJARAN: STATE.settings.tahunAjaran,
+                  SEMESTER: STATE.settings.semester,
+                  KOTA_SURAT: STATE.settings.kotaSurat,
+                  NAMA_KEPSEK: STATE.settings.namaKepsek,
+                  NIP_KEPSEK: STATE.settings.nipKepsek,
+                  KODE_SURAT_PREFIX: STATE.settings.kodeSuratPrefix,
+                  KODE_SURAT_UNIT: STATE.settings.kodeSuratUnit,
+                  MAX_FILE_MB: String(STATE.settings.maxFileMb),
+                  ALLOWED_EXT: STATE.settings.allowedExt,
+                  WEB_APP_URL: STATE.settings.webAppUrlOverride || ''
+                },
+                kopImageDataUrl: STATE.kopImageDataUrl,
+                ttdKepsekDataUrl: STATE.ttdKepsekDataUrl,
+                ttdAdminDataUrl: STATE.ttdAdminDataUrl
+              });
+            } else if (fnName === 'updateAdminSettings') {
+              var ns = args[1] || {};
+              STATE.settings.folderId = ns.FOLDER_ID || STATE.settings.folderId;
+              STATE.settings.namaSekolah = ns.NAMA_SEKOLAH || STATE.settings.namaSekolah;
+              STATE.settings.tahunAjaran = ns.TAHUN_AJARAN || STATE.settings.tahunAjaran;
+              STATE.settings.semester = ns.SEMESTER || STATE.settings.semester;
+              STATE.settings.kotaSurat = ns.KOTA_SURAT || STATE.settings.kotaSurat;
+              STATE.settings.namaKepsek = ns.NAMA_KEPSEK || STATE.settings.namaKepsek;
+              STATE.settings.nipKepsek = ns.NIP_KEPSEK || STATE.settings.nipKepsek;
+              STATE.settings.kodeSuratPrefix = ns.KODE_SURAT_PREFIX || STATE.settings.kodeSuratPrefix;
+              STATE.settings.kodeSuratUnit = ns.KODE_SURAT_UNIT || STATE.settings.kodeSuratUnit;
+              STATE.settings.maxFileMb = parseFloat(ns.MAX_FILE_MB) || 15;
+              STATE.settings.allowedExt = ns.ALLOWED_EXT || 'pdf,doc,docx';
+              STATE.settings.webAppUrlOverride = ns.WEB_APP_URL || '';
+              resolve({ ok: true, message: 'Pengaturan disimpan (Mode Demo).' });
+            } else if (fnName === 'uploadSettingImage') {
+              var key = args[1];
+              var dUrl = args[4];
+              if (key === 'KOP_IMAGE_FILE_ID') STATE.kopImageDataUrl = dUrl;
+              else if (key === 'TTD_KEPSEK_FILE_ID') STATE.ttdKepsekDataUrl = dUrl;
+              else if (key === 'TTD_ADMIN_FILE_ID') STATE.ttdAdminDataUrl = dUrl;
+              resolve({ ok: true, message: 'Gambar berhasil diterapkan (Mode Demo).', dataUrl: dUrl });
+            } else if (fnName === 'removeSettingImage') {
+              var rk = args[1];
+              if (rk === 'KOP_IMAGE_FILE_ID') STATE.kopImageDataUrl = '';
+              else if (rk === 'TTD_KEPSEK_FILE_ID') STATE.ttdKepsekDataUrl = '';
+              else if (rk === 'TTD_ADMIN_FILE_ID') STATE.ttdAdminDataUrl = '';
+              resolve({ ok: true, message: 'Gambar dilepas (Mode Demo).' });
+            } else if (fnName === 'testDriveFolder') {
+              resolve({ ok: true, message: 'Koneksi simulasi berhasil! Folder ID: ' + args[1] });
+            } else if (fnName === 'listAdmins') {
+              resolve({ ok: true, admins: DEMO_STORE.admins });
+            } else if (fnName === 'saveAdminAccount') {
+              var ap = args[1];
+              if (ap.isNew) {
+                DEMO_STORE.admins.push({ username: ap.username, password: ap.password, namaLengkap: ap.namaLengkap, nip: ap.nip, jabatan: ap.jabatan, role: ap.role, aktif: ap.aktif });
+              } else {
+                var fa = DEMO_STORE.admins.find(function (x) { return x.username === ap.username; });
+                if (fa) { fa.namaLengkap = ap.namaLengkap; fa.nip = ap.nip; fa.jabatan = ap.jabatan; fa.role = ap.role; fa.aktif = ap.aktif; if (ap.password) fa.password = ap.password; }
+              }
+              resolve({ ok: true, message: 'Akun admin tersimpan (Mode Demo).' });
+            } else if (fnName === 'deleteAdminAccount') {
+              DEMO_STORE.admins = DEMO_STORE.admins.filter(function (x) { return x.username !== args[1]; });
+              resolve({ ok: true, message: 'Akun dihapus (Mode Demo).' });
+            } else if (fnName === 'changeOwnPassword') {
+              resolve({ ok: true, message: 'Password diperbarui (Mode Demo).' });
+            } else if (fnName === 'getActivityLogs') {
+              resolve({ ok: true, logs: DEMO_STORE.logs });
+            } else if (fnName === 'exportCsvData') {
+              var hdr = 'ID_Dokumen,Timestamp,Nama_Guru,NIP,Kelas,Mata_Pelajaran,Semester,Tahun_Ajaran,Judul_File,Status,Nomor_Pengesahan';
+              var rows = DEMO_STORE.docs.map(function (d) {
+                return [d.idDokumen, d.timestamp, d.namaGuru, d.nip, d.kelas, d.mataPelajaran, d.semester, d.tahunAjaran, d.judulFile, d.status, d.nomorPengesahan].map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(',');
+              });
+              resolve({ ok: true, csv: '\uFEFF' + [hdr].concat(rows).join('\r\n'), filename: 'Rekap_Validasi_RPP_Demo.csv' });
+            } else {
+              resolve({ ok: false, message: 'Endpoint tidak dikenali: ' + fnName });
+            }
+          }, 220);
+        });
+      }
+
+      // ================================================================
+      // RENDERING NAVIGASI, STATS, DAN FILTER
+      // ================================================================
+
+      function switchTab(tabName) {
+        if (tabName === 'admin' && !STATE.user) tabName = 'input';
+        STATE.activeTab = tabName;
+
+        ['input', 'data', 'admin'].forEach(function (t) {
+          var sec = document.getElementById('tab-' + t);
+          if (sec) sec.classList.toggle('hidden', t !== tabName);
+        });
+
+        document.querySelectorAll('.main-tab-btn').forEach(function (btn) {
+          var isAct = btn.getAttribute('data-tab') === tabName;
+          if (isAct) {
+            btn.className = 'main-tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 shadow-md shadow-sky-200 transition';
+          } else {
+            btn.className = 'main-tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition';
+          }
+          if (btn.id === 'tab-btn-admin' && !STATE.user) {
+            btn.classList.add('hidden');
+          }
+        });
+
+        if (tabName === 'data') loadDocuments();
+        if (tabName === 'admin') loadAdminSubTab(STATE.adminSubTab);
+      }
+
+      function renderStats() {
+        document.getElementById('stat-total').textContent = STATE.stats.total || 0;
+        document.getElementById('stat-menunggu').textContent = STATE.stats.menunggu || 0;
+        document.getElementById('stat-valid').textContent = STATE.stats.valid || 0;
+        document.getElementById('stat-revisi').textContent = STATE.stats.revisi || 0;
+        document.getElementById('badge-data-count').textContent = STATE.stats.total || 0;
+        renderStatusPills();
+      }
+
+      function renderStatusPills() {
+        var counts = {
+          'Semua': STATE.stats.total || 0,
+          'Menunggu': STATE.stats.menunggu || 0,
+          'Valid': STATE.stats.valid || 0,
+          'Perlu Revisi': STATE.stats.revisi || 0
+        };
+        document.querySelectorAll('.status-pill-btn').forEach(function (btn) {
+          var st = btn.getAttribute('data-status-pill');
+          var active = STATE.filters.status === st;
+          btn.textContent = st + ' (' + counts[st] + ')';
+          if (active) {
+            var actCls = st === 'Valid' ? 'bg-emerald-500 text-white shadow-sm'
+              : (st === 'Perlu Revisi' ? 'bg-rose-500 text-white shadow-sm'
+                : (st === 'Menunggu' ? 'bg-amber-400 text-amber-950 shadow-sm' : 'bg-sky-500 text-white shadow-sm'));
+            btn.className = 'status-pill-btn px-4 py-2 rounded-full text-xs font-bold transition ' + actCls;
+          } else {
+            btn.className = 'status-pill-btn px-4 py-2 rounded-full text-xs font-bold bg-sky-50/70 text-slate-600 hover:bg-sky-100 border border-sky-100 transition';
+          }
+        });
+      }
+
+      function renderTahunAjaranOptions() {
+        var sel = document.getElementById('filter-ta');
+        var current = STATE.filters.tahunAjaran || 'Semua';
+        var html = '<option value="Semua">Semua Tahun Ajaran</option>';
+        STATE.tahunAjaranList.forEach(function (ta) {
+          html += '<option value="' + esc(ta) + '"' + (current === ta ? ' selected' : '') + '>' + esc(ta) + '</option>';
+        });
+        sel.innerHTML = html;
+      }
+
+      function updateAuthUI() {
+        var guest = document.getElementById('nav-auth-guest');
+        var admin = document.getElementById('nav-auth-admin');
+        var tabAdmin = document.getElementById('tab-btn-admin');
+        var btnCsv = document.getElementById('btn-export-csv');
+
+        if (STATE.user) {
+          guest.classList.add('hidden');
+          admin.classList.remove('hidden');
+          tabAdmin.classList.remove('hidden');
+          btnCsv.classList.remove('hidden');
+          document.getElementById('nav-admin-name').textContent = STATE.user.nama || STATE.user.username;
+          document.getElementById('nav-admin-role').textContent = STATE.user.role === 'superadmin' ? 'Super Admin' : 'Validator';
+          document.getElementById('admin-panel-badge').textContent = STATE.user.role === 'superadmin' ? 'Super Admin' : 'Validator';
+
+          // Sembunyikan sub-tab khusus Super Admin bila role validator
+          var isSuper = STATE.user.role === 'superadmin';
+          document.querySelector('[data-admin-subtab="settings"]').classList.toggle('hidden', !isSuper);
+          document.querySelector('[data-admin-subtab="accounts"]').classList.toggle('hidden', !isSuper);
+          if (!isSuper && (STATE.adminSubTab === 'settings' || STATE.adminSubTab === 'accounts')) {
+            STATE.adminSubTab = 'logs';
+          }
+        } else {
+          guest.classList.remove('hidden');
+          admin.classList.add('hidden');
+          tabAdmin.classList.add('hidden');
+          btnCsv.classList.add('hidden');
+          if (STATE.activeTab === 'admin') switchTab('input');
+        }
+      }
+
+      function applySettingsToForm() {
+        var s = STATE.settings;
+        document.getElementById('hero-school-meta').textContent =
+          (s.namaSekolah || 'SMKN 3 Blitar') + ' • ' + (s.semester || 'Ganjil') + ' ' + (s.tahunAjaran || '2026/2027');
+        document.getElementById('upload-hint-text').textContent =
+          'Format: ' + String(s.allowedExt || 'pdf,doc,docx').toUpperCase().replace(/,/g, ', ') + ' • Maksimal ' + (s.maxFileMb || 15) + ' MB';
+
+        // Pre-fill Semester & Tahun Ajaran jika input masih kosong (tetap bisa diedit manual)
+        var inpTa = document.getElementById('inp-tahun-ajaran');
+        if (!inpTa.value) inpTa.value = s.tahunAjaran || '2026/2027';
+        var inpSem = document.getElementById('inp-semester');
+        if (!inpSem.value && s.semester) inpSem.value = s.semester;
+      }
+
+      // ================================================================
+      // BOOTSTRAP & LOAD DATA
+      // ================================================================
+
+      async function bootstrapApp() {
+        if (!IS_GAS && !IS_REMOTE_API) {
+          document.getElementById('demo-banner').classList.remove('hidden');
+        }
+
+        // Jika halaman dibuka lewat hasil scan QR Code (?v=ID_DOKUMEN), buka menu Verifikasi & isi otomatis ID
+        if (INIT_DATA.verifyId) {
+          document.getElementById('verify-id').value = INIT_DATA.verifyId;
+          openModal('modal-verify');
+          if (INIT_DATA.verifyResult) {
+            renderVerifyResult(INIT_DATA.verifyResult);
+          } else {
+            runVerify();
+          }
+        }
+
+        try {
+          if (STATE.token) {
+            var sess = await callServer('checkAdminSession', [STATE.token]);
+            if (sess && sess.ok) {
+              STATE.user = sess.user;
+            } else {
+              STATE.token = '';
+              try { sessionStorage.removeItem('VALIDASI_RPP_TOKEN'); } catch (e) {}
+            }
+          }
+          updateAuthUI();
+
+          var res = await callServer('getPublicBootstrap');
+          if (res && res.ok) {
+            STATE.settings = Object.assign(STATE.settings, res.settings || {});
+            STATE.kopImageDataUrl = res.kopImageDataUrl || '';
+            STATE.ttdKepsekDataUrl = res.ttdKepsekDataUrl || '';
+            STATE.ttdAdminDataUrl = res.ttdAdminDataUrl || '';
+            STATE.stats = res.stats || STATE.stats;
+            STATE.webAppUrl = res.webAppUrl || '';
+            if (res.options && res.options.tahunAjaran && res.options.tahunAjaran.length) {
+              STATE.tahunAjaranList = res.options.tahunAjaran;
+            }
+            applySettingsToForm();
+            renderStats();
+            renderTahunAjaranOptions();
+          }
+        } catch (err) {
+          showToast('Gagal memuat data awal: ' + err.message, 'error');
+        }
+      }
+
+      async function loadDocuments() {
+        var loading = document.getElementById('data-loading');
+        var empty = document.getElementById('data-empty');
+        var tableWrap = document.getElementById('data-table-wrap');
+        var cardsWrap = document.getElementById('data-cards-wrap');
+
+        loading.classList.remove('hidden');
+        empty.classList.add('hidden');
+        tableWrap.classList.add('hidden');
+        cardsWrap.innerHTML = '';
+
+        try {
+          var res = await callServer('getDocuments', [{
+            search: STATE.filters.search,
+            status: STATE.filters.status,
+            kelas: STATE.filters.kelas,
+            semester: STATE.filters.semester,
+            tahunAjaran: STATE.filters.tahunAjaran,
+            token: STATE.token
+          }]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal memuat data.');
+
+          STATE.documents = res.documents || [];
+          STATE.stats = res.stats || STATE.stats;
+          if (res.tahunAjaranList) STATE.tahunAjaranList = res.tahunAjaranList;
+          renderStats();
+          renderTahunAjaranOptions();
+          renderDocuments();
+        } catch (err) {
+          showToast(err.message, 'error');
+          empty.classList.remove('hidden');
+        } finally {
+          loading.classList.add('hidden');
+        }
+      }
+
+      function renderDocuments() {
+        var empty = document.getElementById('data-empty');
+        var tableWrap = document.getElementById('data-table-wrap');
+        var tbody = document.getElementById('data-table-body');
+        var cardsWrap = document.getElementById('data-cards-wrap');
+
+        if (!STATE.documents.length) {
+          empty.classList.remove('hidden');
+          tableWrap.classList.add('hidden');
+          cardsWrap.innerHTML = '';
+          return;
+        }
+
+        empty.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+
+        var isAdmin = Boolean(STATE.user);
+        var isSuper = isAdmin && STATE.user.role === 'superadmin';
+
+        // Baris Tabel Desktop
+        tbody.innerHTML = STATE.documents.map(function (d) {
+          var fileLink = (d.urlFile && d.urlFile !== '#')
+            ? '<a href="' + esc(d.urlFile) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sky-700 hover:text-sky-900 font-semibold text-xs hover:underline">' +
+                '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 font-extrabold text-[10px]">' + esc(d.tipeFile || 'FILE') + '</span>' +
+                '<span class="max-w-[165px] truncate">' + esc(d.judulFile) + '</span>' +
+              '</a>'
+            : '<span class="inline-flex items-center gap-1.5 text-slate-700 font-semibold text-xs">' +
+                '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 font-extrabold text-[10px]">' + esc(d.tipeFile || 'FILE') + '</span>' +
+                '<span class="max-w-[165px] truncate">' + esc(d.judulFile) + '</span>' +
+              '</span>';
+
+          var noteHtml = d.catatanValidator
+            ? '<div class="mt-1.5 text-[11px] leading-snug p-2 rounded-lg max-w-[230px] ' +
+              (d.status === 'Perlu Revisi' ? 'bg-rose-50 text-rose-800 border border-rose-100' : 'bg-slate-50 text-slate-600 border border-slate-100') + '">' +
+              esc(d.catatanValidator.length > 95 ? d.catatanValidator.slice(0, 95) + '…' : d.catatanValidator) + '</div>'
+            : '';
+
+          var nomorHtml = d.nomorPengesahan
+            ? '<div class="mt-1 font-mono text-[10px] font-bold text-emerald-700">' + esc(d.nomorPengesahan) + '</div>'
+            : '';
+
+          var actions = [];
+          if (d.status === 'Valid') {
+            actions.push('<button type="button" data-action="cert" data-id="' + esc(d.idDokumen) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-500 hover:bg-emerald-600 transition shadow-sm">Cetak</button>');
+          }
+          if (d.status === 'Perlu Revisi') {
+            actions.push('<button type="button" data-action="revise" data-id="' + esc(d.idDokumen) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 transition shadow-sm">Revisi</button>');
+          }
+          if (isAdmin) {
+            actions.push('<button type="button" data-action="validate" data-id="' + esc(d.idDokumen) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold text-sky-700 bg-sky-100 hover:bg-sky-200 transition">Validasi</button>');
+          }
+          if (isSuper) {
+            actions.push('<button type="button" data-action="delete" data-id="' + esc(d.idDokumen) + '" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition" title="Hapus">Hapus</button>');
+          }
+
+          return '<tr class="hover:bg-sky-50/40 transition align-top">' +
+            '<td class="px-4 py-3.5">' +
+              '<button type="button" data-action="copy-id" data-id="' + esc(d.idDokumen) + '" class="font-mono text-xs font-bold text-sky-700 hover:underline" title="Klik untuk menyalin ID">' + esc(d.idDokumen) + '</button>' +
+              '<div class="text-[11px] text-slate-400 mt-0.5">' + esc(d.timestamp) + '</div>' +
+            '</td>' +
+            '<td class="px-4 py-3.5">' +
+              '<div class="font-bold text-slate-800 text-xs sm:text-sm">' + esc(d.namaGuru) + '</div>' +
+              '<div class="text-[11px] text-slate-500 font-mono mt-0.5">NIP: ' + esc(d.nip) + '</div>' +
+            '</td>' +
+            '<td class="px-4 py-3.5">' +
+              '<div class="font-semibold text-slate-800 text-xs sm:text-sm">' + esc(d.mataPelajaran) + '</div>' +
+              '<div class="flex flex-wrap gap-1.5 mt-1">' +
+                '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">' + esc(d.kelas) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">' + esc(d.semester || '-') + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">' + esc(d.tahunAjaran || '-') + '</span>' +
+              '</div>' +
+            '</td>' +
+            '<td class="px-4 py-3.5">' +
+              fileLink +
+              '<div class="text-[11px] text-slate-400 mt-0.5">' + esc(d.ukuranFile) + '</div>' +
+            '</td>' +
+            '<td class="px-4 py-3.5">' +
+              statusBadgeHtml(d.status) + nomorHtml + noteHtml +
+            '</td>' +
+            '<td class="px-4 py-3.5 text-right">' +
+              '<div class="inline-flex flex-wrap justify-end gap-1.5">' + actions.join('') + '</div>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+        // Kartu Mobile & Tablet
+        cardsWrap.innerHTML = STATE.documents.map(function (d) {
+          var viewBtn = (d.urlFile && d.urlFile !== '#')
+            ? '<a href="' + esc(d.urlFile) + '" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition">Lihat File</a>'
+            : '';
+          var btns = [];
+          if (viewBtn) btns.push(viewBtn);
+          if (d.status === 'Valid') btns.push('<button type="button" data-action="cert" data-id="' + esc(d.idDokumen) + '" class="px-3 py-2 rounded-xl text-xs font-bold text-white bg-emerald-500 hover:bg-emerald-600 transition">Cetak Pengesahan</button>');
+          if (d.status === 'Perlu Revisi') btns.push('<button type="button" data-action="revise" data-id="' + esc(d.idDokumen) + '" class="px-3 py-2 rounded-xl text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 transition">Upload Revisi</button>');
+          if (isAdmin) btns.push('<button type="button" data-action="validate" data-id="' + esc(d.idDokumen) + '" class="px-3 py-2 rounded-xl text-xs font-bold text-sky-700 bg-sky-100 hover:bg-sky-200 transition">Validasi</button>');
+          if (isSuper) btns.push('<button type="button" data-action="delete" data-id="' + esc(d.idDokumen) + '" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 transition">Hapus</button>');
+
+          return '<article class="bg-white rounded-2xl border border-sky-100 shadow-sm p-4 flex flex-col gap-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div>' +
+                '<button type="button" data-action="copy-id" data-id="' + esc(d.idDokumen) + '" class="font-mono text-[11px] font-bold text-sky-700">' + esc(d.idDokumen) + '</button>' +
+                '<h4 class="font-extrabold text-slate-900 text-sm mt-0.5">' + esc(d.namaGuru) + '</h4>' +
+                '<div class="text-[11px] text-slate-500 font-mono">NIP: ' + esc(d.nip) + '</div>' +
+              '</div>' +
+              statusBadgeHtml(d.status) +
+            '</div>' +
+            '<div class="text-xs text-slate-700">' +
+              '<div class="font-bold">' + esc(d.mataPelajaran) + '</div>' +
+              '<div class="flex flex-wrap gap-1.5 mt-1.5">' +
+                '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">' + esc(d.kelas) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">' + esc(d.semester || '-') + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">' + esc(d.tahunAjaran || '-') + '</span>' +
+              '</div>' +
+              '<div class="mt-2 text-[11px] text-slate-500 truncate">File: <strong class="text-slate-700">' + esc(d.judulFile) + '</strong> (' + esc(d.ukuranFile) + ')</div>' +
+              (d.nomorPengesahan ? '<div class="mt-1 text-[11px] font-mono font-bold text-emerald-700">No: ' + esc(d.nomorPengesahan) + '</div>' : '') +
+              (d.catatanValidator ? '<div class="mt-2 p-2.5 rounded-xl text-[11px] ' + (d.status === 'Perlu Revisi' ? 'bg-rose-50 text-rose-800 border border-rose-100' : 'bg-slate-50 text-slate-600') + '">' + esc(d.catatanValidator) + '</div>' : '') +
+            '</div>' +
+            '<div class="flex flex-wrap gap-2 pt-1 border-t border-sky-50">' + btns.join('') + '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      // ================================================================
+      // UPLOAD FILE RPP (GURU)
+      // ================================================================
+
+      function setSelectedFile(file) {
+        var box = document.getElementById('selected-file-box');
+        if (!file) {
+          STATE.selectedFile = null;
+          document.getElementById('inp-file').value = '';
+          box.classList.add('hidden');
+          return;
+        }
+        var ext = getFileExt(file.name);
+        var allowed = String(STATE.settings.allowedExt || 'pdf,doc,docx').toLowerCase().split(',').map(function (s) { return s.trim(); });
+        var maxMb = parseFloat(STATE.settings.maxFileMb) || 15;
+
+        if (allowed.indexOf(ext) === -1) {
+          showToast('Format file .' + ext + ' tidak diizinkan. Gunakan: ' + allowed.join(', ').toUpperCase(), 'error');
+          return;
+        }
+        if (file.size > maxMb * 1024 * 1024) {
+          showToast('Ukuran file melebihi batas maksimal ' + maxMb + ' MB.', 'error');
+          return;
+        }
+
+        STATE.selectedFile = file;
+        document.getElementById('selected-file-ext').textContent = (ext || 'FILE').toUpperCase();
+        document.getElementById('selected-file-name').textContent = file.name;
+        document.getElementById('selected-file-size').textContent = formatSize(file.size);
+        box.classList.remove('hidden');
+      }
+
+      async function handleUploadSubmit(e) {
+        e.preventDefault();
+        var namaGuru = document.getElementById('inp-nama').value.trim();
+        var nip = document.getElementById('inp-nip').value.trim();
+        var kelas = document.getElementById('inp-kelas').value.trim();
+        var mapel = document.getElementById('inp-mapel').value.trim();
+        var semester = document.getElementById('inp-semester').value.trim();
+        var ta = document.getElementById('inp-tahun-ajaran').value.trim();
+
+        if (!namaGuru) return showToast('Nama guru wajib diisi.', 'warning');
+        if (!nip) return showToast('NIP wajib diisi (ketik "-" bila belum memiliki NIP).', 'warning');
+        if (!kelas) return showToast('Pilih Kelas / Fase terlebih dahulu.', 'warning');
+        if (!mapel) return showToast('Mata pelajaran wajib diisi.', 'warning');
+        if (!semester) return showToast('Pilih Semester terlebih dahulu.', 'warning');
+        if (!ta) return showToast('Tahun ajaran wajib diisi (contoh: 2026/2027).', 'warning');
+        if (!STATE.selectedFile) return showToast('Pilih file RPP yang akan diunggah.', 'warning');
+
+        var btn = document.getElementById('btn-submit-rpp');
+        var lbl = document.getElementById('btn-submit-rpp-label');
+        btn.disabled = true;
+        lbl.textContent = 'Mengunggah ke Google Drive...';
+
+        try {
+          var base64Data = await readFileAsBase64(STATE.selectedFile);
+          var res = await callServer('uploadRppFile', [{
+            namaGuru: namaGuru,
+            nip: nip,
+            kelas: kelas,
+            mataPelajaran: mapel,
+            semester: semester,
+            tahunAjaran: ta,
+            fileName: STATE.selectedFile.name,
+            mimeType: STATE.selectedFile.type,
+            base64Data: base64Data,
+            _sizeText: formatSize(STATE.selectedFile.size)
+          }]);
+
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal mengunggah dokumen.');
+
+          showToast(res.message, 'success');
+          document.getElementById('success-doc-id').textContent = res.document.idDokumen;
+          document.getElementById('upload-success-card').classList.remove('hidden');
+
+          // Reset form (pertahankan Semester & Tahun Ajaran agar guru mudah unggah mapel berikutnya)
+          document.getElementById('inp-nama').value = '';
+          document.getElementById('inp-nip').value = '';
+          document.getElementById('inp-kelas').value = '';
+          document.getElementById('inp-mapel').value = '';
+          setSelectedFile(null);
+
+          // Perbarui angka statistik
+          loadDocuments();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          lbl.textContent = 'Kirim & Ajukan Validasi';
+        }
+      }
+
+      // ================================================================
+      // VALIDASI, REVISI, HAPUS
+      // ================================================================
+
+      async function openValidateModal(idDokumen) {
+        var doc = STATE.documents.find(function (d) { return d.idDokumen === idDokumen; });
+        if (!doc) return;
+        STATE.validatingDoc = doc;
+
+        document.getElementById('val-doc-id-label').textContent = doc.idDokumen + ' • ' + doc.timestamp;
+        document.getElementById('val-doc-summary').innerHTML =
+          '<div class="font-bold text-slate-900">' + esc(doc.namaGuru) + ' <span class="font-mono text-xs text-slate-500">(' + esc(doc.nip) + ')</span></div>' +
+          '<div class="text-slate-700">' + esc(doc.mataPelajaran) + ' — <strong>' + esc(doc.kelas) + '</strong> • ' + esc(doc.semester || '-') + ' ' + esc(doc.tahunAjaran || '-') + '</div>' +
+          '<div class="text-slate-600 pt-1">File: <strong>' + esc(doc.judulFile) + '</strong> (' + esc(doc.ukuranFile) + ')' +
+          ((doc.urlFile && doc.urlFile !== '#') ? ' — <a href="' + esc(doc.urlFile) + '" target="_blank" rel="noopener" class="text-sky-700 font-bold underline">Buka File Drive</a>' : '') + '</div>';
+
+        var radio = document.querySelector('input[name="val-status"][value="' + doc.status + '"]');
+        if (radio) radio.checked = true;
+        document.getElementById('val-nomor').value = doc.nomorPengesahan || '';
+        document.getElementById('val-catatan').value = doc.catatanValidator || '';
+        document.getElementById('val-nama').value = doc.namaValidator || (STATE.user ? STATE.user.nama : '');
+        document.getElementById('val-nip').value = doc.nipValidator || (STATE.user ? STATE.user.nip : '');
+        document.getElementById('val-jabatan').value = doc.jabatanValidator || (STATE.user ? STATE.user.jabatan : '');
+
+        toggleNomorField();
+        openModal('modal-validate');
+      }
+
+      function toggleNomorField() {
+        var checked = document.querySelector('input[name="val-status"]:checked');
+        var grp = document.getElementById('val-nomor-group');
+        grp.classList.toggle('hidden', !checked || checked.value !== 'Valid');
+      }
+
+      async function handleSaveValidation(e) {
+        e.preventDefault();
+        if (!STATE.validatingDoc) return;
+        var checked = document.querySelector('input[name="val-status"]:checked');
+        if (!checked) return showToast('Pilih keputusan status validasi.', 'warning');
+
+        var btn = document.getElementById('btn-save-validation');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+
+        try {
+          var res = await callServer('validateDocument', [STATE.token, {
+            idDokumen: STATE.validatingDoc.idDokumen,
+            status: checked.value,
+            nomorPengesahan: document.getElementById('val-nomor').value.trim(),
+            catatanValidator: document.getElementById('val-catatan').value.trim(),
+            namaValidator: document.getElementById('val-nama').value.trim(),
+            nipValidator: document.getElementById('val-nip').value.trim(),
+            jabatanValidator: document.getElementById('val-jabatan').value.trim()
+          }]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal menyimpan validasi.');
+          showToast(res.message, 'success');
+          closeModal('modal-validate');
+          loadDocuments();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Keputusan';
+        }
+      }
+
+      function openRevisionModal(idDokumen) {
+        var doc = STATE.documents.find(function (d) { return d.idDokumen === idDokumen; });
+        if (!doc) return;
+        STATE.revisingDoc = doc;
+        document.getElementById('rev-doc-id-label').textContent = doc.idDokumen + ' • ' + doc.mataPelajaran;
+        document.getElementById('rev-note-box').textContent = doc.catatanValidator
+          ? ('Catatan Validator:\n' + doc.catatanValidator)
+          : 'Silakan unggah berkas revisi terbaru Anda.';
+        document.getElementById('rev-nip').value = '';
+        document.getElementById('rev-file').value = '';
+        openModal('modal-revision');
+      }
+
+      async function handleSubmitRevision(e) {
+        e.preventDefault();
+        if (!STATE.revisingDoc) return;
+        var nip = document.getElementById('rev-nip').value.trim();
+        var fileInp = document.getElementById('rev-file');
+        if (!nip) return showToast('Masukkan NIP Anda untuk verifikasi.', 'warning');
+        if (!fileInp.files || !fileInp.files[0]) return showToast('Pilih file revisi.', 'warning');
+
+        var file = fileInp.files[0];
+        var btn = document.getElementById('btn-submit-revision');
+        btn.disabled = true;
+        btn.textContent = 'Mengunggah...';
+        try {
+          var b64 = await readFileAsBase64(file);
+          var res = await callServer('uploadRevisionFile', [{
+            idDokumen: STATE.revisingDoc.idDokumen,
+            nip: nip,
+            fileName: file.name,
+            mimeType: file.type,
+            base64Data: b64
+          }]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal mengunggah revisi.');
+          showToast(res.message, 'success');
+          closeModal('modal-revision');
+          loadDocuments();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Kirim File Revisi';
+        }
+      }
+
+      // ================================================================
+      // LEMBAR PENGESAHAN RESMI (TANPA LOGO KIRI, TEKS HITAM, QR ID)
+      // ================================================================
+
+      // Merender QR Code tajam beresolusi tinggi (PNG integer-aligned + quiet zone 4 modul)
+      // agar mudah dipindai kamera HP baik di layar maupun hasil cetak A4.
+      function renderCrispQrCode(container, text, displayPx) {
+        if (!container) return;
+        var size = displayPx || 136;
+        var cleanText = String(text || '').trim();
+        if (!cleanText) return;
+
+        var byteLen = cleanText.length;
+        try {
+          byteLen = unescape(encodeURIComponent(cleanText)).length;
+        } catch (lenErr) {}
+
+        // 1. Render utama via matrix qrcodejs -> Canvas piksel bulat -> PNG Data URL
+        if (typeof window.QRCode !== 'undefined') {
+          var levels = byteLen <= 148
+            ? [window.QRCode.CorrectLevel.M, window.QRCode.CorrectLevel.L]
+            : [window.QRCode.CorrectLevel.L];
+
+          for (var i = 0; i < levels.length; i++) {
+            try {
+              var holder = document.createElement('div');
+              var qrInstance = new window.QRCode(holder, {
+                text: cleanText,
+                width: 256,
+                height: 256,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: levels[i]
+              });
+
+              var model = qrInstance && qrInstance._oQRCode;
+              if (model && typeof model.getModuleCount === 'function' && typeof model.isDark === 'function') {
+                var moduleCount = model.getModuleCount();
+                var quiet = 4; // Standar ISO/IEC 18004: ruang putih minimal 4 modul
+                var totalModules = moduleCount + (quiet * 2);
+                var scale = Math.max(8, Math.ceil(640 / totalModules));
+                var canvasSize = totalModules * scale;
+
+                var canvas = document.createElement('canvas');
+                canvas.width = canvasSize;
+                canvas.height = canvasSize;
+                var ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = false;
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+                ctx.fillStyle = '#000000';
+                for (var r = 0; r < moduleCount; r++) {
+                  for (var c = 0; c < moduleCount; c++) {
+                    if (model.isDark(r, c)) {
+                      ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+                    }
+                  }
+                }
+
+                var pngDataUrl = canvas.toDataURL('image/png');
+                container.innerHTML =
+                  '<img src="' + pngDataUrl + '" alt="QR Verifikasi Dokumen" class="qr-code-img" ' +
+                  'width="' + size + '" height="' + size + '" ' +
+                  'style="width:' + size + 'px;height:' + size + 'px;display:block;background:#ffffff;" />';
+                return;
+              }
+            } catch (qrErr) {
+              // Coba level koreksi berikutnya (mis. dari M ke L jika panjang URL melebihi kapasitas)
+            }
+          }
+        }
+
+        // 2. Cadangan otomatis bila library lokal tidak tersedia
+        var apiEcc = byteLen <= 148 ? 'M' : 'L';
+        var apiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=512x512&ecc=' + apiEcc + '&margin=24&format=png&data=' + encodeURIComponent(cleanText);
+        container.innerHTML =
+          '<img src="' + apiUrl + '" alt="QR Verifikasi Dokumen" class="qr-code-img" ' +
+          'width="' + size + '" height="' + size + '" ' +
+          'style="width:' + size + 'px;height:' + size + 'px;display:block;background:#ffffff;" />';
+      }
+
+      function buildFallbackKopHtml() {
+        // Kop surat teks resmi rata tengah tanpa gambar logo di sebelah kiri dan seluruh teks hitam
+        return '<div style="width:100%;font-family:\'Times New Roman\',Times,serif;color:#000000;text-align:center;line-height:1.25;">' +
+            '<div style="font-size:15px;letter-spacing:0.3px;">PEMERINTAH PROVINSI JAWA TIMUR</div>' +
+            '<div style="font-size:15px;letter-spacing:0.3px;">DINAS PENDIDIKAN</div>' +
+            '<div style="font-size:17px;font-weight:bold;letter-spacing:0.2px;">SEKOLAH MENENGAH KEJURUAN NEGERI 3</div>' +
+            '<div style="font-size:17px;font-weight:bold;letter-spacing:1px;">BLITAR</div>' +
+            '<div style="font-size:12.5px;margin-top:2px;">Jl. Soedanco Supriyadi No. 24 Telp/Fax (0342) 801621</div>' +
+            '<div style="font-size:12.5px;">Website : <span style="color:#000000;text-decoration:underline;">www.smkn3blitar.sch.id</span> Email : <span style="color:#000000;text-decoration:underline;">smkn3_blitar@yahoo.co.id</span></div>' +
+            '<div style="font-size:13px;margin-top:1px;"><span style="text-decoration:underline;letter-spacing:3px;">BLITAR</span> 66133</div>' +
+          '</div>' +
+          '<div class="kop-divider"></div>';
+      }
+
+      function renderCertificateView(res) {
+        var content = document.getElementById('certificate-content');
+        var d = res.document;
+        var s = res.settings || STATE.settings;
+        var useUploadedKop = Boolean(
+          res.kopImageDataUrl && document.getElementById('toggle-cert-kop-img').checked
+        );
+
+        // Default memakai kop teks resmi tanpa gambar logo di sebelah kiri & seluruh font hitam
+        var kopHtml = useUploadedKop
+          ? '<img src="' + res.kopImageDataUrl + '" alt="Kop Surat SMKN 3 Blitar" class="kop-img-mono" style="width:100%;height:auto;display:block;max-height:175px;object-fit:contain;" /><div class="kop-divider"></div>'
+          : buildFallbackKopHtml();
+
+        var ttdKepsekHtml = res.ttdKepsekDataUrl
+          ? '<img src="' + res.ttdKepsekDataUrl + '" alt="TTD Kepsek" style="height:66px;object-fit:contain;margin:2px auto;display:block;" />'
+          : '<div style="height:68px;"></div>';
+
+        var ttdAdminHtml = res.ttdAdminDataUrl
+          ? '<img src="' + res.ttdAdminDataUrl + '" alt="TTD Validator" style="height:66px;object-fit:contain;margin:2px auto;display:block;" />'
+          : '<div style="height:68px;"></div>';
+
+        // Format penanggalan Indonesia dengan nama bulan penuh (bukan angka)
+        var tglSurat = formatTanggalIndo(d.tanggalValidasi, false);
+        var tglPengesahanTeks = d.tanggalValidasi ? (formatTanggalIndo(d.tanggalValidasi, true) + ' WIB') : '-';
+
+        var baseUrl = String(s.webAppUrlOverride || '').trim();
+        if (!baseUrl && IS_REMOTE_API) {
+          // Saat dihosting di GitHub Pages, QR Code langsung mengarah ke alamat GitHub Pages ini
+          var ghLoc = String(window.location.href || '').split('?')[0].split('#')[0];
+          if (/^https?:\/\//i.test(ghLoc) && ghLoc.indexOf('localhost') === -1 && ghLoc.indexOf('127.0.0.1') === -1) {
+            baseUrl = ghLoc;
+          }
+        }
+        if (!baseUrl) {
+          baseUrl = String(res.webAppUrl || '').trim();
+        }
+        // Hindari fallback ke URL sandbox iframe googleusercontent.com yang tidak bisa dibuka publik
+        if (!baseUrl) {
+          var loc = String(window.location.href || '').split('?')[0].split('#')[0];
+          if (/^https?:\/\//i.test(loc) && loc.indexOf('googleusercontent.com') === -1 && loc.indexOf('localhost') === -1 && loc.indexOf('127.0.0.1') === -1) {
+            baseUrl = loc;
+          }
+        }
+        var sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
+        // QR Code langsung menuju menu verifikasi dengan kunci pencarian ID Dokumen SAJA (tanpa kode verifikasi)
+        var qrUrl = /^https?:\/\//i.test(baseUrl)
+          ? (baseUrl + sep + 'v=' + encodeURIComponent(d.idDokumen))
+          : '';
+        // Fallback saat pratinjau lokal tanpa URL publik Web App
+        var qrPayload = qrUrl || [
+          'VALIDASI RPP SMKN 3 BLITAR',
+          'ID: ' + d.idDokumen,
+          'No: ' + (d.nomorPengesahan || '-'),
+          'Guru: ' + d.namaGuru + ' (' + d.nip + ')',
+          'Mapel: ' + d.mataPelajaran,
+          'Kelas: ' + d.kelas,
+          'Periode: ' + (d.semester || '-') + ' ' + (d.tahunAjaran || '-'),
+          'Status: VALID'
+        ].join('\n');
+
+        var html =
+          '<div class="certificate-paper cert-official" style="color:#000000;">' +
+            kopHtml +
+            '<div style="text-align:center;margin:14px 0 18px;color:#000000;">' +
+              '<div style="font-size:17px;font-weight:bold;text-decoration:underline;letter-spacing:0.6px;">LEMBAR PENGESAHAN DOKUMEN RPP</div>' +
+              '<div style="font-size:13px;margin-top:4px;">Nomor: <strong>' + esc(d.nomorPengesahan || '-') + '</strong></div>' +
+            '</div>' +
+
+            '<p style="font-size:13.5px;line-height:1.65;text-align:justify;margin-bottom:14px;color:#000000;">' +
+              'Yang bertanda tangan di bawah ini menyatakan bahwa Perangkat Pembelajaran / Rencana Pelaksanaan Pembelajaran (RPP) Digital dengan rincian identitas sebagai berikut:' +
+            '</p>' +
+
+            '<table style="width:100%;font-size:13.5px;line-height:1.55;border-collapse:collapse;margin-bottom:16px;color:#000000;">' +
+              '<tr><td style="width:32%;padding:3px 0;vertical-align:top;">ID Dokumen</td><td style="width:3%;vertical-align:top;">:</td><td style="font-family:monospace;font-weight:bold;">' + esc(d.idDokumen) + '</td></tr>' +
+              '<tr><td style="padding:3px 0;vertical-align:top;">Nama Guru Pengampu</td><td style="vertical-align:top;">:</td><td><strong>' + esc(d.namaGuru) + '</strong></td></tr>' +
+              '<tr><td style="padding:3px 0;vertical-align:top;">NIP</td><td style="vertical-align:top;">:</td><td>' + esc(d.nip) + '</td></tr>' +
+              '<tr><td style="padding:3px 0;vertical-align:top;">Mata Pelajaran</td><td style="vertical-align:top;">:</td><td>' + esc(d.mataPelajaran) + '</td></tr>' +
+              '<tr><td style="padding:3px 0;vertical-align:top;">Kelas / Fase</td><td style="vertical-align:top;">:</td><td>' + esc(d.kelas) + '</td></tr>' +
+              '<tr><td style="padding:3px 0;vertical-align:top;">Semester / Tahun Ajaran</td><td style="vertical-align:top;">:</td><td>' + esc(d.semester || '-') + ' / ' + esc(d.tahunAjaran || '-') + '</td></tr>' +
+              '<tr><td style="padding:3px 0;vertical-align:top;">Nama Berkas RPP</td><td style="vertical-align:top;">:</td><td>' + esc(d.judulFile) + '</td></tr>' +
+              '<tr><td style="padding:3px 0;vertical-align:top;">Tanggal Pengesahan</td><td style="vertical-align:top;">:</td><td>' + esc(tglPengesahanTeks) + '</td></tr>' +
+              '<tr><td style="padding:3px 0;vertical-align:top;">Status Validasi</td><td style="vertical-align:top;">:</td><td><strong>VALID / TELAH DISAHKAN</strong></td></tr>' +
+            '</table>' +
+
+            '<p style="font-size:13.5px;line-height:1.65;text-align:justify;margin-bottom:26px;color:#000000;">' +
+              'telah diperiksa, diverifikasi, dan dinyatakan <strong>memenuhi standar kelayakan</strong> untuk digunakan dalam kegiatan pembelajaran di lingkungan ' +
+              esc(s.namaSekolah || 'SMKN 3 Blitar') + ' pada Semester <strong>' + esc(d.semester || '-') + '</strong> Tahun Ajaran <strong>' + esc(d.tahunAjaran || '-') + '</strong>.' +
+            '</p>' +
+
+            (d.catatanValidator
+              ? '<div style="border:1px solid #000000;background:#ffffff;padding:8px 12px;margin-bottom:22px;font-size:12px;color:#000000;">' +
+                  '<strong>Catatan Validator:</strong> ' + esc(d.catatanValidator) +
+                '</div>'
+              : '') +
+
+            '<table style="width:100%;font-size:13px;line-height:1.45;text-align:center;margin-top:12px;border-collapse:collapse;color:#000000;break-inside:avoid;page-break-inside:avoid;">' +
+              '<tr>' +
+                '<td style="width:50%;vertical-align:top;padding:0 12px;">' +
+                  '<div>Mengetahui,</div>' +
+                  '<div>Kepala ' + esc(s.namaSekolah || 'SMKN 3 Blitar') + '</div>' +
+                  ttdKepsekHtml +
+                  '<div style="font-weight:bold;text-decoration:underline;">' + esc(s.namaKepsek || 'Kepala SMKN 3 Blitar') + '</div>' +
+                  '<div>NIP. ' + esc(s.nipKepsek || '-') + '</div>' +
+                '</td>' +
+                '<td style="width:50%;vertical-align:top;padding:0 12px;">' +
+                  '<div>' + esc(s.kotaSurat || 'Blitar') + ', ' + esc(tglSurat) + '</div>' +
+                  '<div>' + esc(d.jabatanValidator || 'Validator / Waka Kurikulum') + '</div>' +
+                  ttdAdminHtml +
+                  '<div style="font-weight:bold;text-decoration:underline;">' + esc(d.namaValidator || '-') + '</div>' +
+                  '<div>NIP. ' + esc(d.nipValidator || '-') + '</div>' +
+                '</td>' +
+              '</tr>' +
+            '</table>' +
+
+            '<div style="margin-top:24px;padding-top:14px;border-top:1px dashed #000000;display:flex;align-items:center;gap:16px;break-inside:avoid;page-break-inside:avoid;">' +
+              '<div id="cert-qr-box" style="width:136px;height:136px;flex-shrink:0;padding:4px;box-sizing:content-box;background:#ffffff;display:flex;align-items:center;justify-content:center;"></div>' +
+              '<div style="font-size:11.5px;line-height:1.5;color:#000000;font-family:Inter,Arial,sans-serif;">' +
+                '<div style="font-weight:bold;color:#000000;">Verifikasi Keaslian Dokumen Digital</div>' +
+                '<div style="color:#000000;">Pindai QR Code di samping untuk langsung membuka halaman verifikasi, atau masukkan ID Dokumen <strong style="font-family:monospace;">' + esc(d.idDokumen) + '</strong> pada menu <em>Verifikasi QR</em> portal Validasi RPP SMKN 3 Blitar.</div>' +
+                (qrUrl
+                  ? '<div class="no-print" style="margin-top:6px;"><a href="' + esc(qrUrl) + '" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:bold;color:#000000;">Uji tautan verifikasi QR ↗</a></div>'
+                  : '<div class="no-print" style="margin-top:6px;font-size:10.5px;">' +
+                      '<em>(Mode pratinjau lokal: QR berisi ringkasan teks dokumen. Di Web App Apps Script aktif, QR otomatis menuju menu verifikasi dengan ID ini.)</em> ' +
+                      '<button type="button" data-open-verify-id="' + esc(d.idDokumen) + '" style="text-decoration:underline;font-weight:bold;background:none;border:none;padding:0;cursor:pointer;color:#000000;">Uji menu verifikasi</button>' +
+                    '</div>') +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        content.innerHTML = html;
+
+        // Render QR Code tajam berbasis PNG agar langsung terbaca baik di layar maupun cetak A4
+        renderCrispQrCode(document.getElementById('cert-qr-box'), qrPayload, 136);
+      }
+
+      async function openCertificateModal(idDokumen) {
+        var content = document.getElementById('certificate-content');
+        content.innerHTML = '<div class="certificate-paper text-center py-12 font-sans text-sm text-slate-500">Menyiapkan lembar pengesahan resmi...</div>';
+        document.getElementById('toggle-cert-kop-wrap').classList.add('hidden');
+        document.getElementById('toggle-cert-kop-img').checked = false;
+        openModal('modal-certificate');
+
+        try {
+          var res = await callServer('getCertificateData', [idDokumen]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal memuat lembar pengesahan.');
+
+          STATE.currentCertData = res;
+          if (res.kopImageDataUrl) {
+            document.getElementById('toggle-cert-kop-wrap').classList.remove('hidden');
+          }
+          renderCertificateView(res);
+        } catch (err) {
+          content.innerHTML = '<div class="certificate-paper text-center py-12 font-sans text-sm text-rose-600 font-bold">' + esc(err.message) + '</div>';
+        }
+      }
+
+      function printCurrentCertificate() {
+        var portal = document.getElementById('print-portal');
+        portal.innerHTML = document.getElementById('certificate-content').innerHTML;
+        portal.classList.remove('hidden');
+
+        var imgs = Array.prototype.slice.call(portal.querySelectorAll('img'));
+        var pending = imgs.filter(function (img) { return !img.complete; });
+        var triggerPrint = function () {
+          window.print();
+          setTimeout(function () {
+            portal.classList.add('hidden');
+            portal.innerHTML = '';
+          }, 400);
+        };
+
+        if (!pending.length) {
+          setTimeout(triggerPrint, 120);
+          return;
+        }
+
+        var done = false;
+        var count = 0;
+        var finishOne = function () {
+          count++;
+          if (!done && count >= pending.length) {
+            done = true;
+            setTimeout(triggerPrint, 120);
+          }
+        };
+        pending.forEach(function (img) {
+          img.addEventListener('load', finishOne, { once: true });
+          img.addEventListener('error', finishOne, { once: true });
+        });
+        setTimeout(function () {
+          if (!done) {
+            done = true;
+            triggerPrint();
+          }
+        }, 1800);
+      }
+
+      // ================================================================
+      // VERIFIKASI QR (TANPA KODE VERIFIKASI — HANYA ID DOKUMEN)
+      // ================================================================
+
+      function renderVerifyResult(res) {
+        var resBox = document.getElementById('verify-result');
+        resBox.classList.remove('hidden');
+        if (!res || !res.ok) {
+          resBox.innerHTML = '<div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">' + esc((res && res.message) || 'Gagal memverifikasi.') + '</div>';
+          return;
+        }
+        if (res.valid && res.document) {
+          var d = res.document;
+          var disahkanTeks = d.tanggalValidasi ? (formatTanggalIndo(d.tanggalValidasi, true) + ' WIB') : '-';
+          var driveLinkHtml = (d.urlFile && d.urlFile !== '#')
+            ? '<div class="pt-2"><a href="' + esc(d.urlFile) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Buka Berkas RPP di Drive ↗</a></div>'
+            : '';
+          resBox.innerHTML =
+            '<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">' +
+              '<div class="flex items-center gap-2 text-emerald-800 font-extrabold text-sm">' +
+                '<svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' +
+                '<span>DOKUMEN ASLI &amp; TERVALIDASI</span>' +
+              '</div>' +
+              '<p class="text-xs text-emerald-700">' + esc(res.message) + '</p>' +
+              '<div class="bg-white rounded-xl p-3 border border-emerald-100 text-xs space-y-1 text-slate-700">' +
+                '<div><strong>ID Dokumen:</strong> <span class="font-mono font-bold">' + esc(d.idDokumen) + '</span></div>' +
+                '<div><strong>No. Pengesahan:</strong> <span class="font-mono text-emerald-700 font-bold">' + esc(d.nomorPengesahan || '-') + '</span></div>' +
+                '<div><strong>Guru:</strong> ' + esc(d.namaGuru) + ' (' + esc(d.nip) + ')</div>' +
+                '<div><strong>Mapel / Kelas:</strong> ' + esc(d.mataPelajaran) + ' — ' + esc(d.kelas) + '</div>' +
+                '<div><strong>Periode:</strong> ' + esc(d.semester || '-') + ' / ' + esc(d.tahunAjaran || '-') + '</div>' +
+                '<div><strong>Berkas RPP:</strong> ' + esc(d.judulFile || '-') + '</div>' +
+                '<div><strong>Disahkan:</strong> ' + esc(disahkanTeks) + ' oleh ' + esc(d.namaValidator || '-') + (d.jabatanValidator ? (' (' + esc(d.jabatanValidator) + ')') : '') + '</div>' +
+                (d.catatanValidator ? ('<div><strong>Catatan:</strong> ' + esc(d.catatanValidator) + '</div>') : '') +
+                driveLinkHtml +
+              '</div>' +
+            '</div>';
+        } else {
+          resBox.innerHTML =
+            '<div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">' +
+              '<div class="font-extrabold text-sm text-rose-800">VERIFIKASI TIDAK VALID</div>' +
+              '<p class="text-xs text-rose-700">' + esc(res.message) + '</p>' +
+            '</div>';
+        }
+      }
+
+      async function runVerify() {
+        var id = document.getElementById('verify-id').value.trim();
+        var resBox = document.getElementById('verify-result');
+        if (!id) return;
+
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = '<div class="p-4 rounded-2xl bg-sky-50 text-sky-700 text-xs font-semibold text-center">Memeriksa ke database...</div>';
+
+        try {
+          var res = await callServer('verifyDocument', [id, '']);
+          renderVerifyResult(res);
+        } catch (err) {
+          resBox.innerHTML = '<div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">' + esc(err.message) + '</div>';
+        }
+      }
+
+      // ================================================================
+      // AUTENTIKASI ADMIN
+      // ================================================================
+
+      async function handleLoginSubmit(e) {
+        e.preventDefault();
+        var user = document.getElementById('login-username').value.trim();
+        var pass = document.getElementById('login-password').value;
+        var errBox = document.getElementById('login-error');
+        var btn = document.getElementById('btn-submit-login');
+
+        errBox.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa...';
+
+        try {
+          var res = await callServer('loginAdmin', [user, pass]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Login gagal.');
+
+          STATE.token = res.token;
+          STATE.user = res.user;
+          try { sessionStorage.setItem('VALIDASI_RPP_TOKEN', res.token); } catch (ex) {}
+          document.getElementById('form-login').reset();
+          closeModal('modal-login');
+          updateAuthUI();
+          showToast(res.message, 'success');
+          switchTab('data');
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke Dashboard Validator';
+        }
+      }
+
+      async function handleLogout() {
+        try {
+          await callServer('logoutAdmin', [STATE.token]);
+        } catch (e) {}
+        STATE.token = '';
+        STATE.user = null;
+        try { sessionStorage.removeItem('VALIDASI_RPP_TOKEN'); } catch (e) {}
+        updateAuthUI();
+        showToast('Anda telah keluar dari mode Admin.', 'info');
+        loadDocuments();
+      }
+
+      // ================================================================
+      // PANEL ADMIN (PENGATURAN, KOP SURAT, AKUN, LOG, PASSWORD)
+      // ================================================================
+
+      function loadAdminSubTab(subTab) {
+        STATE.adminSubTab = subTab;
+        ['settings', 'accounts', 'logs', 'password'].forEach(function (t) {
+          document.getElementById('admin-sub-' + t).classList.toggle('hidden', t !== subTab);
+        });
+        document.querySelectorAll('.admin-subtab-btn').forEach(function (btn) {
+          var isAct = btn.getAttribute('data-admin-subtab') === subTab;
+          btn.className = isAct
+            ? 'admin-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-sky-500 shadow-sm transition'
+            : 'admin-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition';
+        });
+
+        if (subTab === 'settings') loadAdminSettings();
+        if (subTab === 'accounts') loadAdminAccounts();
+        if (subTab === 'logs') loadActivityLogs();
+      }
+
+      function renderImagePreview(boxId, dataUrl, emptyText) {
+        var box = document.getElementById(boxId);
+        if (dataUrl) {
+          box.innerHTML = '<img src="' + dataUrl + '" alt="Preview" class="max-h-24 w-auto object-contain rounded" />';
+        } else {
+          box.innerHTML = '<span class="text-[11px] text-slate-400 text-center">' + emptyText + '</span>';
+        }
+      }
+
+      async function loadAdminSettings() {
+        try {
+          var res = await callServer('getAdminSettings', [STATE.token]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal memuat pengaturan.');
+          var s = res.settings || {};
+          document.getElementById('set-folder-id').value = s.FOLDER_ID || '';
+          document.getElementById('set-nama-sekolah').value = s.NAMA_SEKOLAH || 'SMKN 3 Blitar';
+          document.getElementById('set-kota').value = s.KOTA_SURAT || 'Blitar';
+          document.getElementById('set-ta').value = s.TAHUN_AJARAN || '2026/2027';
+          document.getElementById('set-semester').value = s.SEMESTER || 'Ganjil';
+          document.getElementById('set-nama-kepsek').value = s.NAMA_KEPSEK || '';
+          document.getElementById('set-nip-kepsek').value = s.NIP_KEPSEK || '-';
+          document.getElementById('set-prefix').value = s.KODE_SURAT_PREFIX || '421.5';
+          document.getElementById('set-unit').value = s.KODE_SURAT_UNIT || '101.6.14.3';
+          document.getElementById('set-max-mb').value = s.MAX_FILE_MB || '15';
+          document.getElementById('set-ext').value = s.ALLOWED_EXT || 'pdf,doc,docx';
+          document.getElementById('set-webapp-url').value = s.WEB_APP_URL || '';
+
+          renderImagePreview('preview-kop-box', res.kopImageDataUrl, 'Belum diunggah<br/>(Memakai Kop Teks Standar SMKN 3 Blitar)');
+          renderImagePreview('preview-ttd-kepsek-box', res.ttdKepsekDataUrl, 'Opsional<br/>(PNG Transparan disarankan)');
+          renderImagePreview('preview-ttd-admin-box', res.ttdAdminDataUrl, 'Opsional<br/>(PNG Transparan disarankan)');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      async function handleSaveSettings(e) {
+        e.preventDefault();
+        var btn = document.getElementById('btn-save-settings');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+        try {
+          var payload = {
+            FOLDER_ID: document.getElementById('set-folder-id').value.trim(),
+            NAMA_SEKOLAH: document.getElementById('set-nama-sekolah').value.trim(),
+            KOTA_SURAT: document.getElementById('set-kota').value.trim(),
+            TAHUN_AJARAN: document.getElementById('set-ta').value.trim(),
+            SEMESTER: document.getElementById('set-semester').value.trim(),
+            NAMA_KEPSEK: document.getElementById('set-nama-kepsek').value.trim(),
+            NIP_KEPSEK: document.getElementById('set-nip-kepsek').value.trim(),
+            KODE_SURAT_PREFIX: document.getElementById('set-prefix').value.trim(),
+            KODE_SURAT_UNIT: document.getElementById('set-unit').value.trim(),
+            MAX_FILE_MB: document.getElementById('set-max-mb').value.trim(),
+            ALLOWED_EXT: document.getElementById('set-ext').value.trim(),
+            WEB_APP_URL: document.getElementById('set-webapp-url').value.trim()
+          };
+          var res = await callServer('updateAdminSettings', [STATE.token, payload]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal menyimpan pengaturan.');
+          STATE.settings.namaSekolah = payload.NAMA_SEKOLAH;
+          STATE.settings.kotaSurat = payload.KOTA_SURAT;
+          STATE.settings.tahunAjaran = payload.TAHUN_AJARAN;
+          STATE.settings.semester = payload.SEMESTER;
+          STATE.settings.namaKepsek = payload.NAMA_KEPSEK;
+          STATE.settings.nipKepsek = payload.NIP_KEPSEK;
+          STATE.settings.maxFileMb = parseFloat(payload.MAX_FILE_MB) || 15;
+          STATE.settings.allowedExt = payload.ALLOWED_EXT;
+          STATE.settings.webAppUrlOverride = payload.WEB_APP_URL;
+          applySettingsToForm();
+          showToast(res.message, 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Pengaturan';
+        }
+      }
+
+      async function handleUploadSettingImage(inputEl) {
+        var targetKey = inputEl.getAttribute('data-img-target');
+        var file = inputEl.files && inputEl.files[0];
+        if (!file) return;
+        if (file.size > 3 * 1024 * 1024) {
+          inputEl.value = '';
+          return showToast('Ukuran gambar maksimal 3 MB.', 'error');
+        }
+        try {
+          showToast('Mengunggah gambar ke Google Drive...', 'info');
+          var b64 = await readFileAsBase64(file);
+          var res = await callServer('uploadSettingImage', [STATE.token, targetKey, file.name, file.type, b64]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal mengunggah gambar.');
+          if (targetKey === 'KOP_IMAGE_FILE_ID') {
+            STATE.kopImageDataUrl = res.dataUrl;
+            renderImagePreview('preview-kop-box', res.dataUrl, '');
+          } else if (targetKey === 'TTD_KEPSEK_FILE_ID') {
+            STATE.ttdKepsekDataUrl = res.dataUrl;
+            renderImagePreview('preview-ttd-kepsek-box', res.dataUrl, '');
+          } else {
+            STATE.ttdAdminDataUrl = res.dataUrl;
+            renderImagePreview('preview-ttd-admin-box', res.dataUrl, '');
+          }
+          showToast(res.message, 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          inputEl.value = '';
+        }
+      }
+
+      async function loadAdminAccounts() {
+        var tbody = document.getElementById('admin-accounts-body');
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-500">Memuat daftar akun...</td></tr>';
+        try {
+          var res = await callServer('listAdmins', [STATE.token]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal memuat akun.');
+          tbody.innerHTML = res.admins.map(function (a) {
+            return '<tr class="hover:bg-sky-50/40">' +
+              '<td class="px-4 py-3 font-mono font-bold text-sky-700">' + esc(a.username) + '</td>' +
+              '<td class="px-4 py-3"><div class="font-bold text-slate-800">' + esc(a.namaLengkap) + '</div><div class="text-xs text-slate-500 font-mono">' + esc(a.nip) + '</div></td>' +
+              '<td class="px-4 py-3 text-slate-700">' + esc(a.jabatan) + '</td>' +
+              '<td class="px-4 py-3">' +
+                '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' + (a.role === 'superadmin' ? 'bg-sky-100 text-sky-800' : 'bg-teal-100 text-teal-800') + '">' + esc(a.role) + '</span> ' +
+                '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (a.aktif ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700') + '">' + (a.aktif ? 'Aktif' : 'Nonaktif') + '</span>' +
+              '</td>' +
+              '<td class="px-4 py-3 text-right space-x-1.5">' +
+                '<button type="button" data-acc-edit="' + esc(a.username) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold text-sky-700 bg-sky-100 hover:bg-sky-200">Edit</button>' +
+                (a.username.toLowerCase() !== STATE.user.username.toLowerCase()
+                  ? '<button type="button" data-acc-del="' + esc(a.username) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200">Hapus</button>'
+                  : '') +
+              '</td>' +
+            '</tr>';
+          }).join('');
+          tbody._admins = res.admins;
+        } catch (err) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-rose-600">' + esc(err.message) + '</td></tr>';
+        }
+      }
+
+      async function loadActivityLogs() {
+        var tbody = document.getElementById('admin-logs-body');
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-500">Memuat log aktivitas...</td></tr>';
+        try {
+          var res = await callServer('getActivityLogs', [STATE.token, 120]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal memuat log.');
+          if (!res.logs.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-400">Belum ada aktivitas tercatat.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = res.logs.map(function (l) {
+            return '<tr class="hover:bg-sky-50/30">' +
+              '<td class="px-4 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">' + esc(l.timestamp) + '</td>' +
+              '<td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">' + esc(l.aksi) + '</span></td>' +
+              '<td class="px-4 py-2.5 font-semibold text-slate-700">' + esc(l.aktor) + '</td>' +
+              '<td class="px-4 py-2.5 font-mono text-[11px] text-slate-600">' + esc(l.idDokumen) + '</td>' +
+              '<td class="px-4 py-2.5 text-slate-600">' + esc(l.keterangan) + '</td>' +
+            '</tr>';
+          }).join('');
+        } catch (err) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-rose-600">' + esc(err.message) + '</td></tr>';
+        }
+      }
+
+      // ================================================================
+      // EVENT LISTENERS
+      // ================================================================
+
+      // Tab utama
+      document.querySelectorAll('.main-tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      // Shortcut status di Hero Banner
+      document.querySelectorAll('[data-quick-status]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          STATE.filters.status = btn.getAttribute('data-quick-status');
+          switchTab('data');
+        });
+      });
+
+      // Tutup modal via atribut data-close-modal
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeModal(btn.getAttribute('data-close-modal'));
+        });
+      });
+
+      // Tombol uji menu verifikasi dari pratinjau lokal sertifikat
+      document.getElementById('certificate-content').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-open-verify-id]');
+        if (!btn) return;
+        var docId = btn.getAttribute('data-open-verify-id');
+        closeModal('modal-certificate');
+        document.getElementById('verify-id').value = docId;
+        openModal('modal-verify');
+        runVerify();
+      });
+
+      // Modal Konfirmasi
+      document.getElementById('btn-confirm-cancel').addEventListener('click', function () {
+        STATE.confirmCallback = null;
+        closeModal('modal-confirm');
+      });
+      document.getElementById('btn-confirm-ok').addEventListener('click', function () {
+        var extraVal = document.getElementById('confirm-extra-check').checked;
+        var cb = STATE.confirmCallback;
+        STATE.confirmCallback = null;
+        closeModal('modal-confirm');
+        if (cb) cb(extraVal);
+      });
+
+      // Navbar tombol
+      document.getElementById('btn-open-login').addEventListener('click', function () {
+        document.getElementById('login-error').classList.add('hidden');
+        openModal('modal-login');
+      });
+      document.getElementById('btn-open-verify').addEventListener('click', function () {
+        document.getElementById('verify-result').classList.add('hidden');
+        openModal('modal-verify');
+      });
+      document.getElementById('btn-logout-admin').addEventListener('click', handleLogout);
+
+      // Toggle lihat password login
+      document.getElementById('btn-toggle-pw').addEventListener('click', function () {
+        var inp = document.getElementById('login-password');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      // Dropzone Upload RPP
+      var dz = document.getElementById('rpp-dropzone');
+      var fileInp = document.getElementById('inp-file');
+      dz.addEventListener('click', function () { fileInp.click(); });
+      fileInp.addEventListener('change', function () {
+        if (fileInp.files && fileInp.files[0]) setSelectedFile(fileInp.files[0]);
+      });
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        dz.addEventListener(ev, function (e) {
+          e.preventDefault();
+          dz.classList.add('border-sky-500', 'bg-sky-50');
+        });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        dz.addEventListener(ev, function (e) {
+          e.preventDefault();
+          dz.classList.remove('border-sky-500', 'bg-sky-50');
+        });
+      });
+      dz.addEventListener('drop', function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          setSelectedFile(e.dataTransfer.files[0]);
+        }
+      });
+      document.getElementById('btn-clear-file').addEventListener('click', function () { setSelectedFile(null); });
+      document.getElementById('btn-reset-form').addEventListener('click', function () {
+        document.getElementById('form-upload-rpp').reset();
+        setSelectedFile(null);
+        applySettingsToForm();
+      });
+      document.getElementById('form-upload-rpp').addEventListener('submit', handleUploadSubmit);
+      document.getElementById('btn-copy-success-id').addEventListener('click', function () {
+        copyTextSafe(document.getElementById('success-doc-id').textContent, 'ID Dokumen');
+      });
+      document.getElementById('btn-go-data-after-upload').addEventListener('click', function () {
+        document.getElementById('upload-success-card').classList.add('hidden');
+        STATE.filters.status = 'Semua';
+        switchTab('data');
+      });
+
+      // Filter Data File
+      var searchTimer = null;
+      document.getElementById('filter-search').addEventListener('input', function (e) {
+        clearTimeout(searchTimer);
+        STATE.filters.search = e.target.value;
+        searchTimer = setTimeout(loadDocuments, 260);
+      });
+      document.querySelectorAll('.status-pill-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          STATE.filters.status = btn.getAttribute('data-status-pill');
+          loadDocuments();
+        });
+      });
+      document.getElementById('filter-kelas').addEventListener('change', function (e) {
+        STATE.filters.kelas = e.target.value;
+        loadDocuments();
+      });
+      document.getElementById('filter-semester').addEventListener('change', function (e) {
+        STATE.filters.semester = e.target.value;
+        loadDocuments();
+      });
+      document.getElementById('filter-ta').addEventListener('change', function (e) {
+        STATE.filters.tahunAjaran = e.target.value;
+        loadDocuments();
+      });
+      document.getElementById('btn-reset-filter').addEventListener('click', function () {
+        STATE.filters = { search: '', status: 'Semua', kelas: 'Semua', semester: 'Semua', tahunAjaran: 'Semua' };
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-kelas').value = 'Semua';
+        document.getElementById('filter-semester').value = 'Semua';
+        document.getElementById('filter-ta').value = 'Semua';
+        loadDocuments();
+      });
+      document.getElementById('btn-refresh-data').addEventListener('click', loadDocuments);
+
+      // Export CSV
+      document.getElementById('btn-export-csv').addEventListener('click', async function () {
+        try {
+          var res = await callServer('exportCsvData', [STATE.token]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal export CSV.');
+          var blob = new Blob([res.csv], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = res.filename || 'Rekap_Validasi_RPP.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('File CSV berhasil diunduh.', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      // Delegasi aksi tabel & kartu
+      function onDocActionClick(e) {
+        var btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+        var id = btn.getAttribute('data-id');
+        if (action === 'copy-id') copyTextSafe(id, 'ID Dokumen');
+        else if (action === 'cert') openCertificateModal(id);
+        else if (action === 'revise') openRevisionModal(id);
+        else if (action === 'validate') openValidateModal(id);
+        else if (action === 'delete') {
+          showConfirmModal({
+            title: 'Hapus Dokumen RPP?',
+            message: 'Dokumen ' + id + ' akan dihapus permanen dari database Spreadsheet.',
+            extraLabel: 'Pindahkan juga berkas di Google Drive ke Sampah',
+            extraDefault: true,
+            onConfirm: async function (delDrive) {
+              try {
+                var res = await callServer('deleteDocument', [STATE.token, id, delDrive]);
+                if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal menghapus dokumen.');
+                showToast(res.message, 'success');
+                loadDocuments();
+              } catch (err) {
+                showToast(err.message, 'error');
+              }
+            }
+          });
+        }
+      }
+      document.getElementById('data-table-body').addEventListener('click', onDocActionClick);
+      document.getElementById('data-cards-wrap').addEventListener('click', onDocActionClick);
+
+      // Modal forms
+      document.getElementById('form-login').addEventListener('submit', handleLoginSubmit);
+      document.getElementById('form-validate').addEventListener('submit', handleSaveValidation);
+      document.querySelectorAll('input[name="val-status"]').forEach(function (r) {
+        r.addEventListener('change', toggleNomorField);
+      });
+      document.getElementById('btn-suggest-nomor').addEventListener('click', async function () {
+        if (!STATE.validatingDoc) return;
+        try {
+          var res = await callServer('getSuggestedNomor', [STATE.token, STATE.validatingDoc.idDokumen]);
+          if (res && res.ok) {
+            document.getElementById('val-nomor').value = res.nomor;
+            showToast('Nomor pengesahan otomatis diisi.', 'info');
+          }
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+      document.getElementById('form-revision').addEventListener('submit', handleSubmitRevision);
+      document.getElementById('toggle-cert-kop-img').addEventListener('change', function () {
+        if (STATE.currentCertData) {
+          renderCertificateView(STATE.currentCertData);
+        }
+      });
+      document.getElementById('btn-print-certificate').addEventListener('click', printCurrentCertificate);
+      document.getElementById('form-verify').addEventListener('submit', function (e) {
+        e.preventDefault();
+        runVerify();
+      });
+
+      // Sub-tab Admin
+      document.querySelectorAll('.admin-subtab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          loadAdminSubTab(btn.getAttribute('data-admin-subtab'));
+        });
+      });
+      document.getElementById('form-admin-settings').addEventListener('submit', handleSaveSettings);
+      document.getElementById('btn-test-drive').addEventListener('click', async function () {
+        var folder = document.getElementById('set-folder-id').value.trim();
+        try {
+          showToast('Menguji akses folder Google Drive...', 'info');
+          var res = await callServer('testDriveFolder', [STATE.token, folder]);
+          showToast(res.message, res.ok ? 'success' : 'error');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+      document.querySelectorAll('[data-img-target]').forEach(function (inp) {
+        inp.addEventListener('change', function () { handleUploadSettingImage(inp); });
+      });
+      document.querySelectorAll('[data-img-remove]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-img-remove');
+          showConfirmModal({
+            title: 'Lepas Gambar?',
+            message: 'Gambar akan dilepas dari pengaturan Lembar Pengesahan.',
+            onConfirm: async function () {
+              try {
+                var res = await callServer('removeSettingImage', [STATE.token, key]);
+                if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal melepas gambar.');
+                if (key === 'KOP_IMAGE_FILE_ID') {
+                  STATE.kopImageDataUrl = '';
+                  renderImagePreview('preview-kop-box', '', 'Belum diunggah<br/>(Memakai Kop Teks Standar SMKN 3 Blitar)');
+                } else if (key === 'TTD_KEPSEK_FILE_ID') {
+                  STATE.ttdKepsekDataUrl = '';
+                  renderImagePreview('preview-ttd-kepsek-box', '', 'Opsional<br/>(PNG Transparan disarankan)');
+                } else {
+                  STATE.ttdAdminDataUrl = '';
+                  renderImagePreview('preview-ttd-admin-box', '', 'Opsional<br/>(PNG Transparan disarankan)');
+                }
+                showToast(res.message, 'success');
+              } catch (err) {
+                showToast(err.message, 'error');
+              }
+            }
+          });
+        });
+      });
+
+      // Kelola Akun Admin
+      document.getElementById('btn-add-admin').addEventListener('click', function () {
+        document.getElementById('modal-acc-title').textContent = 'Tambah Akun Admin';
+        document.getElementById('acc-is-new').value = 'true';
+        document.getElementById('acc-username').disabled = false;
+        document.getElementById('acc-username').value = '';
+        document.getElementById('acc-nama').value = '';
+        document.getElementById('acc-nip').value = '-';
+        document.getElementById('acc-jabatan').value = 'Tim Validasi Kurikulum';
+        document.getElementById('acc-role').value = 'validator';
+        document.getElementById('acc-password').value = '';
+        document.getElementById('acc-password').required = true;
+        document.getElementById('acc-pw-label').textContent = 'Password (min. 6 karakter)';
+        document.getElementById('acc-aktif').checked = true;
+        openModal('modal-admin-account');
+      });
+
+      document.getElementById('admin-accounts-body').addEventListener('click', function (e) {
+        var editBtn = e.target.closest('[data-acc-edit]');
+        var delBtn = e.target.closest('[data-acc-del]');
+        if (editBtn) {
+          var uname = editBtn.getAttribute('data-acc-edit');
+          var list = document.getElementById('admin-accounts-body')._admins || [];
+          var acc = list.find(function (x) { return x.username === uname; });
+          if (!acc) return;
+          document.getElementById('modal-acc-title').textContent = 'Edit Akun: ' + acc.username;
+          document.getElementById('acc-is-new').value = 'false';
+          document.getElementById('acc-username').disabled = true;
+          document.getElementById('acc-username').value = acc.username;
+          document.getElementById('acc-nama').value = acc.namaLengkap;
+          document.getElementById('acc-nip').value = acc.nip;
+          document.getElementById('acc-jabatan').value = acc.jabatan;
+          document.getElementById('acc-role').value = acc.role;
+          document.getElementById('acc-password').value = '';
+          document.getElementById('acc-password').required = false;
+          document.getElementById('acc-pw-label').textContent = 'Password Baru (kosongkan bila tidak diubah)';
+          document.getElementById('acc-aktif').checked = acc.aktif;
+          openModal('modal-admin-account');
+        } else if (delBtn) {
+          var target = delBtn.getAttribute('data-acc-del');
+          showConfirmModal({
+            title: 'Hapus Akun Admin?',
+            message: 'Akun "' + target + '" akan dihapus permanen dan tidak bisa login kembali.',
+            onConfirm: async function () {
+              try {
+                var res = await callServer('deleteAdminAccount', [STATE.token, target]);
+                if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal menghapus akun.');
+                showToast(res.message, 'success');
+                loadAdminAccounts();
+              } catch (err) {
+                showToast(err.message, 'error');
+              }
+            }
+          });
+        }
+      });
+
+      document.getElementById('form-admin-account').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        try {
+          var res = await callServer('saveAdminAccount', [STATE.token, {
+            isNew: document.getElementById('acc-is-new').value === 'true',
+            username: document.getElementById('acc-username').value.trim(),
+            namaLengkap: document.getElementById('acc-nama').value.trim(),
+            nip: document.getElementById('acc-nip').value.trim(),
+            jabatan: document.getElementById('acc-jabatan').value.trim(),
+            role: document.getElementById('acc-role').value,
+            password: document.getElementById('acc-password').value,
+            aktif: document.getElementById('acc-aktif').checked
+          }]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal menyimpan akun.');
+          showToast(res.message, 'success');
+          closeModal('modal-admin-account');
+          loadAdminAccounts();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('btn-refresh-logs').addEventListener('click', loadActivityLogs);
+
+      document.getElementById('form-change-password').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var oldP = document.getElementById('pw-old').value;
+        var newP = document.getElementById('pw-new').value;
+        var cfmP = document.getElementById('pw-confirm').value;
+        if (newP !== cfmP) return showToast('Konfirmasi password baru tidak cocok.', 'error');
+        try {
+          var res = await callServer('changeOwnPassword', [STATE.token, oldP, newP]);
+          if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal mengubah password.');
+          showToast(res.message, 'success');
+          document.getElementById('form-change-password').reset();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      // Jalankan saat halaman siap
+      window.addEventListener('load', function () {
+        switchTab('input');
+        bootstrapApp();
+      });
+    })();
+  </script>
+</body>
+</html>
