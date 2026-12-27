@@ -274,7 +274,7 @@
         <!-- Ringkasan Cepat di Kanan Hero -->
         <div class="grid grid-cols-2 gap-3 sm:min-w-[280px] shrink-0">
           <button type="button" data-quick-status="Semua"
-            class="text-left rounded-2xl bg-white/18 hover:bg-white/26 backdrop-blur-md border border-white/30 p-3.5 transition">
+            class="text-left rounded-2xl bg-white/[0.18] hover:bg-white/[0.28] backdrop-blur-md border border-white/30 p-3.5 transition">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-100">Total RPP</div>
             <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold mt-0.5">0</div>
           </button>
@@ -1243,7 +1243,7 @@
           <p id="confirm-message" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
         </div>
       </div>
-      <div id="confirm-extra-wrap" class="hidden mt-4 pl-13">
+      <div id="confirm-extra-wrap" class="hidden mt-4 pl-[52px]">
         <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
           <input id="confirm-extra-check" type="checkbox" class="w-4 h-4 rounded text-rose-600" />
           <span id="confirm-extra-label">Pindahkan juga file di Google Drive ke Sampah</span>
@@ -1265,13 +1265,16 @@
 
       // ================================================================
       // KONFIGURASI BACKEND GOOGLE APPS SCRIPT (UNTUK GITHUB PAGES)
-      // Tempelkan URL Web App Apps Script (/exec) Anda di bawah ini.
-      // Contoh: 'https://script.google.com/macros/s/AKfycbxxxx.../exec'
-      // Kosongkan bila hanya ingin mencoba Mode Pratinjau Lokal.
+      // Link Web App (/exec) sudah dipasang langsung di bawah ini.
       // ================================================================
       var GITHUB_CONFIG = {
         GAS_API_URL: 'https://script.google.com/macros/s/AKfycby-7_ZmFBfTL_D_X13kc--sC4fPhRXrZuPw62NmbMUEaAcxK9mKJ01vrLLefmd2scxs4Q/exec'
       };
+
+      var MODAL_IDS = [
+        'modal-login', 'modal-validate', 'modal-revision',
+        'modal-certificate', 'modal-verify', 'modal-admin-account', 'modal-confirm'
+      ];
 
       function normalizePublicGasUrl(url) {
         var s = String(url || '').trim();
@@ -1286,6 +1289,274 @@
         var s = String(url || '').trim();
         if (!s || /GANTI_|YOUR_|CONTOH/i.test(s)) return false;
         return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]{15,}\/exec(?:\?.*)?$/i.test(s);
+      }
+
+      // ================================================================
+      // FUNGSI UTILITAS UMUM
+      // ================================================================
+
+      function esc(val) {
+        return String(val === undefined || val === null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type) {
+        var container = document.getElementById('toast-container');
+        if (!container) return;
+
+        var kind = String(type || 'info').toLowerCase();
+        var styleMap = {
+          success: { wrap: 'bg-emerald-50 border-emerald-200 text-emerald-900', dot: 'bg-emerald-500' },
+          error: { wrap: 'bg-rose-50 border-rose-200 text-rose-900', dot: 'bg-rose-500' },
+          warning: { wrap: 'bg-amber-50 border-amber-200 text-amber-950', dot: 'bg-amber-500' },
+          info: { wrap: 'bg-sky-50 border-sky-200 text-sky-900', dot: 'bg-sky-500' }
+        };
+        var sty = styleMap[kind] || styleMap.info;
+
+        var toast = document.createElement('div');
+        toast.setAttribute('role', 'status');
+        toast.className = 'pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-semibold animate-fade-up ' + sty.wrap;
+        toast.innerHTML =
+          '<span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0 ' + sty.dot + '"></span>' +
+          '<div class="flex-1 leading-snug">' + esc(message) + '</div>' +
+          '<button type="button" class="text-slate-400 hover:text-slate-700 font-bold leading-none pl-1" aria-label="Tutup">&times;</button>';
+
+        var removeToast = function () {
+          if (toast.parentNode) {
+            toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(12px)';
+            setTimeout(function () {
+              if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 200);
+          }
+        };
+
+        toast.querySelector('button').addEventListener('click', removeToast);
+        container.appendChild(toast);
+        setTimeout(removeToast, kind === 'error' ? 6000 : 4000);
+      }
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        var anyOpen = MODAL_IDS.some(function (mId) {
+          var m = document.getElementById(mId);
+          return m && !m.classList.contains('hidden');
+        });
+        if (!anyOpen) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      function showConfirmModal(opts) {
+        opts = opts || {};
+        document.getElementById('confirm-title').textContent = opts.title || 'Konfirmasi';
+        document.getElementById('confirm-message').textContent = opts.message || 'Apakah Anda yakin ingin melanjutkan?';
+
+        var extraWrap = document.getElementById('confirm-extra-wrap');
+        var extraCheck = document.getElementById('confirm-extra-check');
+        var extraLabel = document.getElementById('confirm-extra-label');
+        if (opts.extraLabel) {
+          extraLabel.textContent = opts.extraLabel;
+          extraCheck.checked = Boolean(opts.extraDefault);
+          extraWrap.classList.remove('hidden');
+        } else {
+          extraCheck.checked = false;
+          extraWrap.classList.add('hidden');
+        }
+
+        STATE.confirmCallback = typeof opts.onConfirm === 'function' ? opts.onConfirm : null;
+        openModal('modal-confirm');
+      }
+
+      function copyTextSafe(text, label) {
+        var value = String(text === undefined || text === null ? '' : text).trim();
+        if (!value) return;
+        var name = label || 'Teks';
+        var fallbackCopy = function () {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = value;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, value.length);
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) {
+              showToast(name + ' disalin: ' + value, 'success');
+            } else {
+              showToast('Tidak dapat menyalin otomatis. Salin manual: ' + value, 'warning');
+            }
+          } catch (err) {
+            showToast('Tidak dapat menyalin otomatis. Salin manual: ' + value, 'warning');
+          }
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+          navigator.clipboard.writeText(value).then(function () {
+            showToast(name + ' disalin: ' + value, 'success');
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      function getFileExt(fileName) {
+        var parts = String(fileName || '').split('.');
+        return parts.length > 1 ? parts.pop().toLowerCase().trim() : '';
+      }
+
+      function formatSize(bytes) {
+        var num = Number(bytes) || 0;
+        if (num < 1024) return num + ' B';
+        if (num < 1024 * 1024) return (num / 1024).toFixed(1) + ' KB';
+        return (num / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function readFileAsBase64(file) {
+        return new Promise(function (resolve, reject) {
+          if (!file) return reject(new Error('File tidak valid.'));
+          var reader = new FileReader();
+          reader.onload = function () { resolve(String(reader.result || '')); };
+          reader.onerror = function () { reject(new Error('Gagal membaca file dari perangkat.')); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function statusBadgeHtml(status) {
+        var st = String(status || 'Menunggu');
+        if (st === 'Valid') {
+          return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">' +
+            '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Valid</span>';
+        }
+        if (st === 'Perlu Revisi') {
+          return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap">' +
+            '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Perlu Revisi</span>';
+        }
+        return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap">' +
+          '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Menunggu</span>';
+      }
+
+      function formatTanggalIndo(rawDate, withTime) {
+        var bulanNama = [
+          'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+          'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        var bulanMap = {
+          jan: 0, januari: 0, january: 0,
+          feb: 1, februari: 1, february: 1, peb: 1, pebruari: 1,
+          mar: 2, maret: 2, march: 2,
+          apr: 3, april: 3,
+          mei: 4, may: 4,
+          jun: 5, juni: 5, june: 5,
+          jul: 6, juli: 6, july: 6,
+          agu: 7, ags: 7, agust: 7, agustus: 7, aug: 7, august: 7,
+          sep: 8, sept: 8, september: 8,
+          okt: 9, oktober: 9, oct: 9, october: 9,
+          nov: 10, nop: 10, november: 10, nopember: 10,
+          des: 11, desember: 11, dec: 11, december: 11
+        };
+
+        var raw = String(rawDate === undefined || rawDate === null ? '' : rawDate).trim();
+        var day, monthIdx, year, hh = '', mm = '';
+
+        if (!raw) {
+          if (withTime) return '-';
+          var now = new Date();
+          return now.getDate() + ' ' + bulanNama[now.getMonth()] + ' ' + now.getFullYear();
+        }
+
+        // 1. Format Indonesia: dd/MM/yyyy [HH:mm[:ss]] atau dd-MM-yyyy
+        var mId = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[\sT]+(\d{1,2}):(\d{2}))?/);
+        if (mId) {
+          var p1 = parseInt(mId[1], 10);
+          var p2 = parseInt(mId[2], 10);
+          if (p2 > 12 && p1 <= 12) {
+            day = p2;
+            monthIdx = p1 - 1;
+          } else {
+            day = p1;
+            monthIdx = p2 - 1;
+          }
+          year = parseInt(mId[3], 10);
+          if (mId[4] !== undefined && mId[5] !== undefined) {
+            hh = ('0' + mId[4]).slice(-2);
+            mm = ('0' + mId[5]).slice(-2);
+          }
+        }
+
+        // 2. Format ISO: yyyy-MM-dd [HH:mm[:ss]] atau yyyy/MM/dd
+        if (monthIdx === undefined) {
+          var mIso = raw.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[\sT]+(\d{1,2}):(\d{2}))?/);
+          if (mIso) {
+            year = parseInt(mIso[1], 10);
+            monthIdx = parseInt(mIso[2], 10) - 1;
+            day = parseInt(mIso[3], 10);
+            if (mIso[4] !== undefined && mIso[5] !== undefined) {
+              hh = ('0' + mIso[4]).slice(-2);
+              mm = ('0' + mIso[5]).slice(-2);
+            }
+          }
+        }
+
+        // 3. Format nama bulan: 17-Des-2026 / 17/Des/2026 / 17 Desember 2026 [10:20]
+        if (monthIdx === undefined) {
+          var mTxt = raw.match(/^(\d{1,2})[\s\-\/]+([a-zA-Z]+)\.?[\s\-\/]+(\d{4})(?:[\sT,]+(\d{1,2}):(\d{2}))?/);
+          if (mTxt) {
+            var key = mTxt[2].toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(bulanMap, key)) {
+              day = parseInt(mTxt[1], 10);
+              monthIdx = bulanMap[key];
+              year = parseInt(mTxt[3], 10);
+              if (mTxt[4] !== undefined && mTxt[5] !== undefined) {
+                hh = ('0' + mTxt[4]).slice(-2);
+                mm = ('0' + mTxt[5]).slice(-2);
+              }
+            }
+          }
+        }
+
+        // 4. Fallback parser Date bawaan browser
+        if (monthIdx === undefined || monthIdx < 0 || monthIdx > 11 || isNaN(day) || isNaN(year)) {
+          var dt = new Date(raw);
+          if (!isNaN(dt.getTime())) {
+            day = dt.getDate();
+            monthIdx = dt.getMonth();
+            year = dt.getFullYear();
+            if (withTime && /\d{1,2}:\d{2}/.test(raw)) {
+              hh = ('0' + dt.getHours()).slice(-2);
+              mm = ('0' + dt.getMinutes()).slice(-2);
+            }
+          } else {
+            return raw;
+          }
+        }
+
+        if (monthIdx < 0 || monthIdx > 11 || day < 1 || day > 31) {
+          return raw;
+        }
+
+        var dateStr = day + ' ' + bulanNama[monthIdx] + ' ' + year;
+        if (withTime && hh !== '' && mm !== '') {
+          return dateStr + ' ' + hh + ':' + mm;
+        }
+        return dateStr;
       }
 
       var API_URL = normalizePublicGasUrl(GITHUB_CONFIG.GAS_API_URL);
@@ -2244,6 +2515,16 @@
         if (!fileInp.files || !fileInp.files[0]) return showToast('Pilih file revisi.', 'warning');
 
         var file = fileInp.files[0];
+        var ext = getFileExt(file.name);
+        var allowed = String(STATE.settings.allowedExt || 'pdf,doc,docx').toLowerCase().split(',').map(function (s) { return s.trim(); });
+        var maxMb = parseFloat(STATE.settings.maxFileMb) || 15;
+        if (allowed.indexOf(ext) === -1) {
+          return showToast('Format file .' + ext + ' tidak diizinkan. Gunakan: ' + allowed.join(', ').toUpperCase(), 'error');
+        }
+        if (file.size > maxMb * 1024 * 1024) {
+          return showToast('Ukuran file revisi melebihi batas maksimal ' + maxMb + ' MB.', 'error');
+        }
+
         var btn = document.getElementById('btn-submit-revision');
         btn.disabled = true;
         btn.textContent = 'Mengunggah...';
@@ -2388,7 +2669,9 @@
 
         // Format penanggalan Indonesia dengan nama bulan penuh (bukan angka)
         var tglSurat = formatTanggalIndo(d.tanggalValidasi, false);
-        var tglPengesahanTeks = d.tanggalValidasi ? (formatTanggalIndo(d.tanggalValidasi, true) + ' WIB') : '-';
+        var tglPengesahanTeks = d.tanggalValidasi
+          ? (formatTanggalIndo(d.tanggalValidasi, true) + (/\d{1,2}:\d{2}/.test(d.tanggalValidasi) ? ' WIB' : ''))
+          : '-';
 
         var baseUrl = String(s.webAppUrlOverride || '').trim();
         if (!baseUrl && IS_REMOTE_API) {
@@ -2575,7 +2858,9 @@
         }
         if (res.valid && res.document) {
           var d = res.document;
-          var disahkanTeks = d.tanggalValidasi ? (formatTanggalIndo(d.tanggalValidasi, true) + ' WIB') : '-';
+          var disahkanTeks = d.tanggalValidasi
+            ? (formatTanggalIndo(d.tanggalValidasi, true) + (/\d{1,2}:\d{2}/.test(d.tanggalValidasi) ? ' WIB' : ''))
+            : '-';
           var driveLinkHtml = (d.urlFile && d.urlFile !== '#')
             ? '<div class="pt-2"><a href="' + esc(d.urlFile) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Buka Berkas RPP di Drive ↗</a></div>'
             : '';
@@ -2876,6 +3161,19 @@
         btn.addEventListener('click', function () {
           closeModal(btn.getAttribute('data-close-modal'));
         });
+      });
+
+      // Tutup modal teratas dengan tombol Escape
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        for (var i = MODAL_IDS.length - 1; i >= 0; i--) {
+          var m = document.getElementById(MODAL_IDS[i]);
+          if (m && !m.classList.contains('hidden')) {
+            if (MODAL_IDS[i] === 'modal-confirm') STATE.confirmCallback = null;
+            closeModal(MODAL_IDS[i]);
+            break;
+          }
+        }
       });
 
       // Tombol uji menu verifikasi dari pratinjau lokal sertifikat
