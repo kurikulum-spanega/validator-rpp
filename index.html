@@ -2768,7 +2768,7 @@
                 '<div style="font-weight:bold;color:#000000;">Verifikasi Keaslian Dokumen Digital</div>' +
                 '<div style="color:#000000;">Pindai QR Code di samping untuk langsung membuka halaman verifikasi, atau masukkan ID Dokumen <strong style="font-family:monospace;">' + esc(d.idDokumen) + '</strong> pada menu <em>Verifikasi QR</em> portal Validasi RPP SMKN 3 Blitar.</div>' +
                 (qrUrl
-                  ? '<div class="no-print" style="margin-top:6px;"><a href="' + esc(qrUrl) + '" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:bold;color:#000000;"></a></div>'
+                  ? '<div class="no-print" style="margin-top:6px;"><a href="' + esc(qrUrl) + '" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:bold;color:#000000;">Uji tautan verifikasi QR ↗</a></div>'
                   : '<div class="no-print" style="margin-top:6px;font-size:10.5px;">' +
                       '<em>(Mode pratinjau lokal: QR berisi ringkasan teks dokumen. Di Web App Apps Script aktif, QR otomatis menuju menu verifikasi dengan ID ini.)</em> ' +
                       '<button type="button" data-open-verify-id="' + esc(d.idDokumen) + '" style="text-decoration:underline;font-weight:bold;background:none;border:none;padding:0;cursor:pointer;color:#000000;">Uji menu verifikasi</button>' +
@@ -3465,7 +3465,7 @@
           var target = delBtn.getAttribute('data-acc-del');
           showConfirmModal({
             title: 'Hapus Akun Admin?',
-            message: 'Akun "' + target + '" akan dihapus permanen dan tidak bisa login kembali!',
+            message: 'Akun "' + target + '" akan dihapus permanen dan tidak bisa login kembali.',
             onConfirm: async function () {
               try {
                 var res = await callServer('deleteAdminAccount', [STATE.token, target]);
