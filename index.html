@@ -3465,7 +3465,7 @@
           var target = delBtn.getAttribute('data-acc-del');
           showConfirmModal({
             title: 'Hapus Akun Admin?',
-            message: 'Akun "' + target + '" akan dihapus permanen dan tidak bisa login kembali.',
+            message: 'Akun "' + target + '" akan dihapus permanen dan tidak bisa login kembali!',
             onConfirm: async function () {
               try {
                 var res = await callServer('deleteAdminAccount', [STATE.token, target]);
